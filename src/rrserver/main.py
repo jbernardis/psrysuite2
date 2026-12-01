@@ -32,9 +32,9 @@ if l not in logLevels:
 	
 loglevel = logLevels[l]
 
-handler = logging.handlers.RotatingFileHandler(lfn, mode='a', backupCount=5)
+lhandler = logging.handlers.RotatingFileHandler(lfn, mode='a', backupCount=5)
 
-logging.basicConfig(format='%(asctime)s %(message)s', level=loglevel, handlers=[handler])
+logging.basicConfig(format='%(asctime)s %(message)s', level=loglevel, handlers=[lhandler])
 console = logging.StreamHandler()
 console.setLevel(loglevel)
 formatter = logging.Formatter('%(asctime)s: %(levelname)-8s %(message)s')
@@ -42,7 +42,7 @@ console.setFormatter(formatter)
 logging.getLogger('').addHandler(console)
 
 if should_roll_over:
-	handler.doRollover()
+	lhandler.doRollover()
 
 ofp = open(os.path.join(os.getcwd(), "output", "rrserver.out"), "w")
 efp = open(os.path.join(os.getcwd(), "output", "rrserver.err"), "w")
@@ -51,19 +51,28 @@ sys.stdout = ofp
 sys.stderr = efp
 
 
-def global_exception_handler(exctype, value, tb):
-	"""
-	Catches any unhandled exception globally and prints the full stack trace.
-	"""
-	print("--- GLOBAL EXCEPTION CAUGHT ---", file=sys.stderr)
-
-	# Print the entire stack trace exactly like Python normally does
-	traceback.print_exception(exctype, value, tb, file=sys.stderr)
-	sys.stderr.flush()
-
-
-# Register the global exception handler
-sys.excepthook = global_exception_handler
+# def global_exception_handler(exctype, value, tb):
+# 	"""
+# 	Catches any unhandled exception globally and prints the full stack trace.
+# 	"""
+# 	print("--- GLOBAL EXCEPTION CAUGHT ---", file=sys.stderr)
+# 	logging.debug("************************************* GLOBAL EXCEPTION CAUGHT")
+#
+# 	# Print the entire stack trace exactly like Python normally does
+# 	#traceback.print_exception(exctype, value, tb, file=sys.stderr)
+# 	exc = traceback.format_exception_only(exctype, value)
+# 	for s in exc:
+# 		logging.debug(s)
+# 	logging.debug("===========================================")
+# 	tb = traceback.extract_stack()
+# 	for s in tb.format():
+# 		logging.debug(s)
+# 	logging.debug("===========================================")
+# 	sys.stderr.flush()
+#
+#
+# # Register the global exception handler
+# sys.excepthook = global_exception_handler
 
 import json
 import socket
@@ -86,6 +95,7 @@ class ServerMain:
 	def __init__(self):
 		self.socketServer = None
 		self.dispServer = None
+		self.forever = False
 		
 		logging.info("PSRY Suite - Railroad server starting %s" % ("" if not settings.rrserver.simulation else " - simulation mode"))
 		logging.info("Sending logging output  to %s" % lfn)
@@ -173,7 +183,7 @@ class ServerMain:
 		self.DCCServer = DCCHTTPServer(self.ip, settings.dccserverport, settings.rrserver.dcctty)
 		if not self.DCCServer.IsConnected():
 			logging.error("Failed to open DCC bus on device %s.  Exiting..." % settings.rrserver.dcctty)
-			return False
+			return True
 		else:
 			logging.info("DCC HTTP server successfully started")
 			return True
@@ -285,10 +295,8 @@ class ServerMain:
 		self.sendToNonNodes(msg)
 
 	def sendToNonNodes(self, msg):
-		logging.debug("Sending to non-nodes: (%s)" % str(msg))
 		cl = self.clientList.NonNodeClientList()
 		for addr, skt  in cl:
-			logging.debug("Address: %s" % str(addr))
 			self.socketServer.sendToOne(skt, addr, msg)
 
 	def CreateDispatchTable(self):
@@ -416,8 +424,8 @@ class ServerMain:
 			return 
 		
 		self.rr.OutIn()
-		self.rr.ResyncBlockStatus()
-		self.rr.ResyncRoutesInStatus()
+		# self.rr.ResyncBlockStatus()
+		# self.rr.ResyncRoutesInStatus()
 
 		if self.firstInterval:
 			self.rr.DelayedStartup()
@@ -715,7 +723,7 @@ class ServerMain:
 			action = None
 
 		if action is None:
-			logging.error("Sinulate command without action parameter")
+			logging.error("Simulate command without action parameter")
 
 		elif action == "occupy":
 			try:
@@ -1670,6 +1678,7 @@ class ServerMain:
 	def Shutdown(self):
 		logging.info("shutdown requested")
 		self.forever = False
+		logging.info("self.forever has been set to %s" % self.forever)
 
 	def AtInterval(self):
 		if self.forever:
@@ -1690,21 +1699,23 @@ class ServerMain:
 		self.delay = 5  # wait 5 cycles before delayed startup
 		self.pause = 0
 		self.AtInterval()
-		# while self.forever:
-		# 	while not self.cmdQ.empty():
-		# 		self.ProcessCommand(self.cmdQ.get())
-		# 		self.cmdQ.task_done()
-		# 	time.sleep(0.005)
 
 		while self.forever:
-			try:
-				cmd = self.cmdQ.get(block=True, timeout=None)
+			cmd = self.cmdQ.get(block=True, timeout=None)
 
-				self.ProcessCommand(cmd)
-				self.cmdQ.task_done()
-				
-			except Exception as e:
-				logging.error(f"Error in main loop: {e}")
+			self.ProcessCommand(cmd)
+			self.cmdQ.task_done()
+
+			# cmd = None
+			# try:
+			# 	cmd = self.cmdQ.get(block=True, timeout=None)
+			#
+			# 	self.ProcessCommand(cmd)
+			# 	self.cmdQ.task_done()
+			#
+			# except Exception as e:
+			# 	logging.error(f"Error in main loop: {e}")
+			# 	logging.error("Processing command %s" % str(cmd))
 
 		logging.info("terminating server threads")
 		try:

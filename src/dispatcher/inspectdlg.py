@@ -6,6 +6,7 @@ import logging
 from subprocess import Popen
 
 from c13auto.c13automain import osRoutes
+from dispatcher.block import formatRouteDesignator
 
 BSIZE = wx.Size(120, 40)
 skipBlocks = ["KOSN10S11", "KOSN20S21"]
@@ -35,10 +36,11 @@ class InspectDlg(wx.Dialog):
         self.dlgBlockIgnoreOOS = None
         self.dlgSessions = None
         self.dlgBlockStat = None
+        self.dlgFleetActions = None
 
         self.dialogs = [self.dlgAdjacency, self.dlgOSProxy, self.dlgNodeStatus, self.dlgSignalLevers, self.dlgRelays, self.dlgBreakers,
                         self.dlgSidingLocks, self.dlgHilite, self.dlgRoutes, self.dlgTrains, self.dlgAuditTrains,
-                        self.dlgTurnoutLocks,  self.dlgBlockIgnoreOOS, self.dlgSessions, self.dlgBlockStat]
+                        self.dlgTurnoutLocks,  self.dlgBlockIgnoreOOS, self.dlgSessions, self.dlgBlockStat, self.dlgFleetActions]
 
         self.SetTitle("Inspection Dialog")
 
@@ -72,7 +74,7 @@ class InspectDlg(wx.Dialog):
         self.Bind(wx.EVT_BUTTON, self.OnBStartMonitor, bMonitor)
         bHandSwitches = wx.Button(self, wx.ID_ANY, "Siding Locks", size=BSIZE)
         self.Bind(wx.EVT_BUTTON, self.OnBHandSwitches, bHandSwitches)
-        bResetBlks = wx.Button(self, wx.ID_ANY, "Reset Blocks", size=BSIZE)
+        bResetBlks = wx.Button(self, wx.ID_ANY, "Reset\nCleared Blocks", size=BSIZE)
         self.Bind(wx.EVT_BUTTON, self.OnBResetBlks, bResetBlks)
         bIgnoreBlks = wx.Button(self, wx.ID_ANY, "Blocks\nIgnore/Service", size=BSIZE)
         self.Bind(wx.EVT_BUTTON, self.OnBIgnoreBlks, bIgnoreBlks)
@@ -80,19 +82,21 @@ class InspectDlg(wx.Dialog):
         self.Bind(wx.EVT_BUTTON, self.OnBBlockAdjacency, bAdjacency)
         bHilite = wx.Button(self, wx.ID_ANY, "Hilite\nBlock/Route", size=BSIZE)
         self.Bind(wx.EVT_BUTTON, self.OnBHilite, bHilite)
-        bBlockStat = wx.Button(self, wx.ID_ANY, "Block Status", size=BSIZE)
+        bBlockStat = wx.Button(self, wx.ID_ANY, "Re-Sync Blocks", size=BSIZE)
         self.Bind(wx.EVT_BUTTON, self.OnBBlockStat, bBlockStat)
         bWebApp = wx.Button(self, wx.ID_ANY, "Web App", size=BSIZE)
         self.Bind(wx.EVT_BUTTON, self.OnBWebApp, bWebApp)
         bBreakers = wx.Button(self, wx.ID_ANY, "Breakers", size=BSIZE)
         self.Bind(wx.EVT_BUTTON, self.OnBBreakers, bBreakers)
+        bFleet = wx.Button(self, wx.ID_ANY, "Pending\nFleet Actions", size=BSIZE)
+        self.Bind(wx.EVT_BUTTON, self.OnBFleet, bFleet)
 
         bszl = []
 
         buttonCols = [[bDebug, bLogLevel, bSessions, bNodes, bRelays, bBreakers],
-                    [bAuditTrains, bActiveTrains, bRoutes, bProxies, bAdjacency, bBlockStat],
-                    [bToLocks, bLevers, bHandSwitches, bResetBlks, bIgnoreBlks],
-                    [bSigTool, bTester, bMonitor, bHilite, bWebApp]]
+                    [bBlockStat, bResetBlks, bIgnoreBlks, bHilite, bAdjacency, bProxies, bRoutes],
+                    [bActiveTrains, bAuditTrains, bToLocks, bHandSwitches, bLevers, bFleet],
+                    [bSigTool, bTester, bMonitor, bWebApp]]
 
         if self.parent.IsDispatcherOrSatellite() and self.settings.scanner.enable:
             bScanner = wx.Button(self, wx.ID_ANY, "Scanner", size=BSIZE)
@@ -201,9 +205,24 @@ class InspectDlg(wx.Dialog):
             self.dlgOSProxy = OSProxyDlg(self, pi, self.parent.GetOSProxyInfo)
             self.dlgOSProxy.Show()
 
+    def OnBFleet(self, _):
+        fa = self.GetFleetActions()
+        try:
+            self.dlgFleetActions.Raise()
+        except (AttributeError, RuntimeError):
+            self.dlgFleetActions = FleetActionsDlg(self, self.parent, fa)
+            self.dlgFleetActions.Show()
+
+    def GetFleetActions(self):
+        fa = self.parent.Get("fleetactions", {})
+
+        if fa is None:
+            return []
+
+        return fa
+
     def OnBRelays(self, _):
         rl = self.GetRelayList()
-
         try:
             self.dlgRelays.Raise()
         except (AttributeError, RuntimeError):
@@ -1221,11 +1240,11 @@ class SessionsDlg(wx.Dialog):
         self.SessGrid.ClearGrid()
         n = self.SessGrid.GetNumberRows()
         for i in range(n):
-            self.SessGrid.SetCellValue(row, 0, "")
-            self.SessGrid.SetCellValue(row, 1, "")
-            self.SessGrid.SetCellValue(row, 2, "")
-            self.SessGrid.SetCellValue(row, 3, "")
-            self.SessGrid.SetCellValue(row, 4, "")
+            self.SessGrid.SetCellValue(i, 0, "")
+            self.SessGrid.SetCellValue(i, 1, "")
+            self.SessGrid.SetCellValue(i, 2, "")
+            self.SessGrid.SetCellValue(i, 3, "")
+            self.SessGrid.SetCellValue(i, 4, "")
 
         for sessInfo in sdata:
             if row >= n:
@@ -1546,6 +1565,121 @@ class ScannerDlg(wx.Dialog):
 
     def OnClose(self, evt):
         self.EndModal(wx.ID_OK)
+
+
+class FleetActionsDlg(wx.Dialog):
+    def __init__(self, parent, frame, fa):
+        wx.Dialog.__init__(self, parent, wx.ID_ANY, "Pending Fleet Actions", style=wx.DEFAULT_DIALOG_STYLE | wx.STAY_ON_TOP)
+        self.Bind(wx.EVT_CLOSE, self.OnClose)
+        self.parent = parent
+        self.frame = frame
+
+        self.colorGreen = wx.Colour(119, 215, 126)
+        self.colorRed = wx.Colour(224, 149, 149)
+        #self.gridMap = []
+
+        vsz = wx.BoxSizer(wx.VERTICAL)
+        vsz.AddSpacer(20)
+
+        self.actionsList = fa
+        self.actionsGrid = self.ActionsGrid()
+        self.LoadGrid()
+        vsz.Add(self.actionsGrid, 0, wx.ALIGN_CENTER_HORIZONTAL)
+
+        vsz.AddSpacer(20)
+
+        h = wx.BoxSizer(wx.HORIZONTAL)
+
+        self.bRefresh = wx.Button(self, wx.ID_ANY, "Refresh", size=BSIZE)
+        self.Bind(wx.EVT_BUTTON, self.OnBRefresh, self.bRefresh)
+        h.Add(self.bRefresh)
+
+        vsz.Add(h, 0, wx.ALIGN_CENTER_HORIZONTAL)
+
+        vsz.AddSpacer(20)
+
+        hsz = wx.BoxSizer(wx.HORIZONTAL)
+        hsz.AddSpacer(20)
+        hsz.Add(vsz)
+        hsz.AddSpacer(20)
+
+        self.SetSizer(hsz)
+        self.Layout()
+        self.Fit()
+
+    def OnClose(self, evt):
+        self.Destroy()
+
+    def OnBRefresh(self, _):
+        self.DoRefresh()
+
+    def DoRefresh(self):
+        self.actionsList = self.parent.GetFleetActions()
+        self.LoadGrid()
+        self.actionsGrid.Refresh()
+
+    def ActionsGrid(self):
+        headings = ["Signal", "Route", "Block"]
+        colWidth = [70, 70, 70]
+        colAlign = [wx.ALIGN_CENTER, wx.ALIGN_CENTER, wx.ALIGN_CENTER]
+
+        nRows = len(self.actionsList)
+        nCols = len(headings)
+
+        # we want to have at least 5, at most 30 lines on the display
+        nr = nRows
+        if nr < 5:
+            nr = 5
+        elif nr > 30:
+            nr = 30
+        ht = int(33 + nr * 19)
+
+        g = gridlib.Grid(self, size=(sum(colWidth) + 20, ht))
+        g.CreateGrid(nRows, nCols)
+        g.EnableGridLines(True)
+        g.SetGridLineColour(wx.BLACK)
+        g.SetRowLabelSize(2)
+
+        attrs = []
+        for c in range(nCols):
+            attr = wx.grid.GridCellAttr()
+            attr.SetAlignment(colAlign[c], wx.ALIGN_CENTER)
+            attr.SetReadOnly(True)
+            attrs.append(attr)
+
+        for i in range(nCols):
+            g.SetColLabelValue(i, headings[i])
+            g.SetColSize(i, colWidth[i])
+            g.SetColAttr(i, attrs[i])
+
+        return g
+
+    def LoadGrid(self):
+        row = 0
+        nRows = self.actionsGrid.GetNumberRows()
+        dRows = len(self.actionsList)
+        if nRows != dRows:
+            self.actionsGrid.ClearGrid()
+
+        if nRows > dRows:  # the rtable has shrunk - delete excess rows
+            d = nRows - dRows
+            self.actionsGrid.DeleteRows(0, d)
+
+        elif nRows < dRows:  # the table has grown - add rows to the grid
+            d = dRows - nRows
+            self.actionsGrid.AppendRows(d)
+
+        #self.gridMap = []
+        for bname in sorted(self.actionsList.keys()):
+            action = self.actionsList[bname]
+            logging.debug("%s: %s" % (bname, str(action)))
+            #self.gridMap.append([bname, action["signal"]])
+            self.actionsGrid.SetCellValue(row, 0, action["signal"])
+            self.actionsGrid.SetCellValue(row, 1, formatRouteDesignator(action["route"]))
+            self.actionsGrid.SetCellValue(row, 2, bname)
+            row += 1
+
+        wx.CallLater(100, self.actionsGrid.Refresh)
 
 
 class RelayDlg(wx.Dialog):

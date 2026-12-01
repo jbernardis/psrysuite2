@@ -529,13 +529,13 @@ class Cliff(District):
 		"""
 		if self.control == 2: # Dispatcher ALL
 			skiplist = ["C2", "C4", "C6", "C8", "C10", "C12", "C14", "C18", "C22", "C24",
-					"CSw3", "CSw9", "CSw11", "CSw15", "CSw19", "CSw21a", "CSw21b", "CSw21ab", "CSw23"]
+					"CSw3", "CSw11", "CSw15", "CSw19", "CSw21a", "CSw21b", "CSw21ab", "CSw23"]
 			resumelist = []
 			
 		elif self.control == 1: # dispatcher runs bank/c13
 			skiplist = ["C14", "C18", "C22", "C24", "CSw11", "CSw15", "CSw19", "CSw21a", "CSw21b", "CSw21ab"]
 			if self.lastControl == 2:
-				resumelist = ["C2", "C4", "C6", "C8", "C10", "C12", "CSw3", "CSw9"]
+				resumelist = ["C2", "C4", "C6", "C8", "C10", "C12", "CSw3"]
 			elif self.lastControl == 0:
 				resumelist = []
 			else:
@@ -545,9 +545,9 @@ class Cliff(District):
 			skiplist = []
 			if self.lastControl == 2:
 				resumelist = ["C2", "C4", "C6", "C8", "C10", "C12", "C14", "C18", "C22", "C24",
-					"CSw3", "CSw9", "CSw11", "CSw15", "CSw19", "CSw21a", "CSw21b", "CSw21ab"]
+					"CSw3", "CSw11", "CSw15", "CSw19", "CSw21a", "CSw21b", "CSw21ab"]
 			elif self.lastControl == 1:
-				resumelist = ["C10", "C12", "C14", "C18", "C22", "C24", "CSw9", "CSw11", "CSw15", "CSw19", "CSw21a", "CSw21b", "CSw21ab"]
+				resumelist = ["C10", "C12", "C14", "C18", "C22", "C24", "CSw11", "CSw15", "CSw19", "CSw21a", "CSw21b", "CSw21ab"]
 			else:
 				resumelist= []
 

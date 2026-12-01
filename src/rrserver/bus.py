@@ -66,6 +66,7 @@ class Bus:
 
 		sendBuffer = []
 		sendBuffer.append(address)
+		#  logging.debug("For address %x, sending %d bytes, nbytes = %s" % (address, len(sendBuffer), nbytes))
 
 		outbuf = list(reversed(outbuf))
 

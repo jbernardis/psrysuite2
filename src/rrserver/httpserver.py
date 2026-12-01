@@ -206,6 +206,7 @@ class HTTPServer:
 			"getnodes": self.GetNodes,
 			"getsiglevers": self.GetSigLevers,
 			"stoprelays": self.GetStopRelays,
+			"fleetactions": self.GetFleetActions,
 			"sessions": self.GetSessions,
 			"blockstatus": self.GetBlockStatus,
 			"blockosmap": self.GetBlockOSMap,
@@ -214,6 +215,7 @@ class HTTPServer:
 		}
 
 	def dispatch(self, cmd):
+		logging.debug("Got http command: %s" % str(cmd))
 		try:
 			verb = cmd["cmd"][0]
 		except KeyError:
@@ -622,6 +624,18 @@ class HTTPServer:
 			return 400, "Unable to retrieve relay status"
 		else:
 			jstr = json.dumps(rl)
+			return 200, jstr
+
+	def GetFleetActions(self, cmd):
+		logging.debug("============================>>>>>>>>>>>>>>>>>>>>>>>>>HTTP Server get fleet actions")
+		fa = self.rr.GetPendingFleetActions()
+		if fa is None:
+			logging.debug("NONE returned")
+			logging.info("Unknown error")
+			return 400, "Unable to retrieve fleet actions"
+		else:
+			jstr = json.dumps(fa)
+			logging.debug("Return: %s" % jstr)
 			return 200, jstr
 
 	def GetBreakers(self, cmd):

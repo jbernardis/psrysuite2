@@ -955,7 +955,8 @@ class Railroad:
 			tr = sb.Train()
 			if sb.IsOccupied() and aspect == 0:
 				self.SetRelay(relayName, 1)
-				if tr is not None and sb.IsActivated():
+				sr = self.GetStopRelay(relayName)
+				if tr is not None and sr.IsActivated():
 					tr.SetStopped(True)
 					msgs.append(tr.GetEventMessage())
 			else:
@@ -1827,6 +1828,10 @@ class Railroad:
 
 	def AddPendingFleetAction(self, blknm, sig, osBlk, rte):
 		self.PendingFleetActions[blknm] = [sig, osBlk, rte]
+		logging.debug("added pending fleet action block %s, sig %s osblk %s route %s" % (blknm, sig.Name(), osBlk.Name(), (rte)))
+
+	def GetPendingFleetActions(self):
+		return {blknm: {"signal": self.PendingFleetActions[blknm][0].Name(), "os": self.PendingFleetActions[blknm][1].Name(), "route": self.PendingFleetActions[blknm][2]} for blknm in self.PendingFleetActions}
 
 	def OutIn(self):
 		delList = []
@@ -2049,6 +2054,9 @@ class Railroad:
 		if newval != 0:  # if block has changed to occupied
 			# remove any pending detection loss.  rtr is the recovered train
 			rtr = self.pendingDetectionLoss.Remove(objName)
+			if rtr is not None and rtr.HasBlock(objName):
+				logging.debug("ignoring changed block occupancy because train is already in block")
+				return
 
 			passSignal = False
 			if obj.IsOS():
@@ -2810,6 +2818,10 @@ class Railroad:
 				transitionL1 = False
 				transitionR0 = False
 				transitionR1 = False
+				if lbit is None:
+					lbit = 0
+				if rbit is None:
+					rbit = 0
 				if lbit == 1 and clBit == 0 and rbit == 0 and crBit == 0:
 					transitionL1 = True
 

@@ -9350,7 +9350,7 @@
     },
     "Y2R": {
       "aspecttype": 50,
-      "east": true
+      "east": false
     },
     "Y4L": {
       "aspecttype": 50,

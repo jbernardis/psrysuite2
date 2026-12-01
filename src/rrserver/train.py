@@ -1,4 +1,3 @@
-import logging
 import time
 
 from dispatcher.constants import aspectname, aspecttype, RegAspects
@@ -9,7 +8,7 @@ class Train:
 
 	def __init__(self):
 		self.iname = Train.NextName()  # the internal ?? name initially assigned to ALL trains
-		self.rname = None  # the name are retrieved from the train roster database - or provided by the usewr
+		self.rname = None  # the name is retrieved from the train roster database - or provided by the usewr
 		self.roster = None
 		self.east = True
 		self.loco = None
@@ -68,7 +67,11 @@ class Train:
 		if seq is None or len(seq) == 0:
 			return None
 
-		fb = self.FrontBlock().Name()
+		fblk = self.FrontBlock()
+		if fblk is None:
+			return None
+
+		fb = fblk.Name()
 		if fb.endswith(".E") or fb.endswith(".W"):
 			fb = fb[:-2]
 
@@ -173,6 +176,12 @@ class Train:
 	def Blocks(self):
 		return self.blocks
 
+	def BlockNames(self):
+		return [b.Name() for b in self.blocks]
+
+	def HasBlock(self, blkname):
+		return blkname in self.BlockNames()
+
 	def AddBlock(self, b, rear=False):
 		blk = b.GetMainBlock()
 		# the first block in the train is the rear of the train
@@ -237,4 +246,3 @@ class Train:
 		}
 
 		return {"train": [parms]}
-

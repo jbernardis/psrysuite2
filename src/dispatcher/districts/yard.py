@@ -729,7 +729,7 @@ class Yard (District):
 
 		sigList = [
 			["Y2L",  RegAspects, True,    "right", (129, 12)],
-			["Y2R",  RegAspects, True,   "leftlong",  (136, 10)],
+			["Y2R",  RegAspects, False,   "leftlong",  (136, 10)],
 			["Y4L",  RegAspects, True,    "rightlong", (129, 14)],
 			["Y4RA", RegAspects, False,   "leftlong",  (136, 14)],
 			["Y4RB", RegAspects, False,   "left",  (136, 12)],

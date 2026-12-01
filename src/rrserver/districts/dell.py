@@ -135,7 +135,6 @@ class Dell(District):
 		# 	changes.append(["DSw7b", not s5])
 		return changes
 
-
 	def OutIn(self):
 		# determine the state of the crossing gate at laporte
 		dos1 = self.rr.GetBlock("DOSVJW").IsOccupied()

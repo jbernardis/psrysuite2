@@ -1,0 +1,40 @@
+{"setinbit": {"address": "0x93", "byte": [2], "bit": [2], "value": [0]}}
+{"delay": {"ms": 500}}
+{"setinbit": {"address": "0x93", "byte": [2], "bit": [2], "value": [1]}}
+{"delay": {"ms": 500}}
+{"setinbit": {"address": "0x93", "byte": [2], "bit": [2], "value": [0]}}
+{"delay": {"ms": 500}}
+{"setinbit": {"address": "0x93", "byte": [2], "bit": [2], "value": [1]}}
+{"delay": {"ms": 500}}
+{"setinbit": {"address": "0x93", "byte": [2], "bit": [2], "value": [0]}}
+{"delay": {"ms": 500}}
+{"setinbit": {"address": "0x93", "byte": [2], "bit": [2], "value": [1]}}
+{"delay": {"ms": 500}}
+{"setinbit": {"address": "0x93", "byte": [2], "bit": [2], "value": [0]}}
+{"delay": {"ms": 500}}
+{"setinbit": {"address": "0x93", "byte": [2], "bit": [2], "value": [1]}}
+{"delay": {"ms": 500}}
+{"setinbit": {"address": "0x93", "byte": [2], "bit": [2], "value": [0]}}
+{"delay": {"ms": 500}}
+{"setinbit": {"address": "0x93", "byte": [2], "bit": [2], "value": [1]}}
+{"delay": {"ms": 500}}
+{"setinbit": {"address": "0x93", "byte": [2], "bit": [2], "value": [0]}}
+{"delay": {"ms": 500}}
+{"setinbit": {"address": "0x93", "byte": [2], "bit": [2], "value": [1]}}
+{"delay": {"ms": 500}}
+{"setinbit": {"address": "0x93", "byte": [2], "bit": [2], "value": [0]}}
+{"delay": {"ms": 500}}
+{"setinbit": {"address": "0x93", "byte": [2], "bit": [2], "value": [1]}}
+{"delay": {"ms": 500}}
+{"setinbit": {"address": "0x93", "byte": [2], "bit": [2], "value": [0]}}
+{"delay": {"ms": 500}}
+{"setinbit": {"address": "0x93", "byte": [2], "bit": [2], "value": [1]}}
+{"delay": {"ms": 500}}
+{"setinbit": {"address": "0x93", "byte": [2], "bit": [2], "value": [0]}}
+{"delay": {"ms": 500}}
+{"setinbit": {"address": "0x93", "byte": [2], "bit": [2], "value": [1]}}
+{"delay": {"ms": 500}}
+{"setinbit": {"address": "0x93", "byte": [2], "bit": [2], "value": [0]}}
+{"delay": {"ms": 500}}
+{"setinbit": {"address": "0x93", "byte": [2], "bit": [2], "value": [1]}}
+{"delay": {"ms": 500}}

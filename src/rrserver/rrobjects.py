@@ -104,7 +104,6 @@ class Block:
 			return self.mainBlock.IsOOS()
 
 		else:
-			logging.debug("Return OOS %s for block %s" % (self.outOfService, self.Name()))
 			return self.outOfService
 
 	def Block(self):
@@ -579,8 +578,6 @@ class Block:
 			stat = self.status
 			oos = self.IsOOS()
 
-		logging.debug("GEM for block %s, oos = %s" % (self.Name(), oos))
-
 		return {"block": [{ "name": bname, "state": stat, "east": self.east, "oos": oos}]}
 
 
@@ -1050,6 +1047,9 @@ class StopRelay:
 		self.address = address
 		self.activated = False
 		self.bits = []
+
+	def Name(self):
+		return self.name
 		
 	def SetBits(self, bits):
 		self.bits = bits
@@ -1287,6 +1287,9 @@ class Signal:
 		return self.leverName
 	
 	def SetAspect(self, aspect, callon=False):
+		if aspect is None:
+			aspect = 0
+
 		if self.aspect == aspect:
 			return False
 
