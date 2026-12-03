@@ -3,14 +3,19 @@ import logging
 
 
 class RRWidget(wx.BoxSizer):
-	def __init__(self, parent):
+	def __init__(self, parent, name):
 		wx.BoxSizer.__init__(self, wx.HORIZONTAL)
 		self.parent = parent
+		self.name = name
+
+	def PerformAction(self, by, bi, bx, val):
+		logging.info("In widget default perform action routine for widget %s using bit %d:%d" % (self.name, by, bi))
+		logging.info("bit number %d set to value %d" % (bx, val))
 
 
 class HighSignal(RRWidget):
 	def __init__(self, parent, name, images):
-		RRWidget.__init__(self, parent)
+		RRWidget.__init__(self, parent, name)
 		vsz = wx.BoxSizer(wx.VERTICAL)
 		mtBitMap = wx.Bitmap(32, 32)
 
@@ -74,7 +79,7 @@ class HighSignal(RRWidget):
 
 class SlowSignal(RRWidget):
 	def __init__(self, parent, name, images):
-		RRWidget.__init__(self, parent)
+		RRWidget.__init__(self, parent, name)
 		vsz = wx.BoxSizer(wx.VERTICAL)
 		mtBitMap = wx.Bitmap(32, 32)
 
@@ -126,7 +131,7 @@ class SlowSignal(RRWidget):
 
 class DwarfSignal(RRWidget):
 	def __init__(self, parent, name, images):
-		RRWidget.__init__(self, parent)
+		RRWidget.__init__(self, parent, name)
 		vsz = wx.BoxSizer(wx.VERTICAL)
 		mtBitMap = wx.Bitmap(32, 32)
 
@@ -172,7 +177,7 @@ class DwarfSignal(RRWidget):
 
 class SignalIndicator(RRWidget):
 	def __init__(self, parent, name, images):
-		RRWidget.__init__(self, parent)
+		RRWidget.__init__(self, parent, name)
 		vsz = wx.BoxSizer(wx.VERTICAL)
 		mtBitMap = wx.Bitmap(32, 32)
 
@@ -222,7 +227,7 @@ class SignalIndicator(RRWidget):
 
 class BreakerIndicator(RRWidget):
 	def __init__(self, parent, name, images):
-		RRWidget.__init__(self, parent)
+		RRWidget.__init__(self, parent, name)
 		vsz = wx.BoxSizer(wx.VERTICAL)
 		mtBitMap = wx.Bitmap(32, 32)
 
@@ -266,9 +271,55 @@ class BreakerIndicator(RRWidget):
 		self.bmp.SetBitmap(bmp)
 
 
+class Indicator(RRWidget):
+	def __init__(self, parent, name, images):
+		RRWidget.__init__(self, parent, name)
+		vsz = wx.BoxSizer(wx.VERTICAL)
+		mtBitMap = wx.Bitmap(32, 32)
+
+		self.images = images
+
+		self.bits = [0]
+		self.name = name
+		self.parent = parent
+
+		self.bmp = wx.StaticBitmap(self.parent, wx.ID_ANY, size=wx.Size(32, 32), bitmap=mtBitMap)
+		self.stName = wx.StaticText(self.parent, wx.ID_ANY, self.name)
+
+		vsz.AddSpacer(10)
+		vsz.Add(self.bmp, 0, wx.ALIGN_CENTER_HORIZONTAL)
+		vsz.AddSpacer(10)
+		vsz.Add(self.stName)
+		vsz.AddSpacer(10)
+
+		self.AddSpacer(10)
+		self.Add(vsz)
+		self.AddSpacer(10)
+		self.Layout()
+
+		self.ShowValue()
+
+	def UpdateBits(self, bx, val):
+		self.bits[bx] = 1 if val != 0 else 0
+		self.ShowValue()
+
+	def ShowValue(self):
+		if self.bits == [1]:
+			bmp = self.images.loadBmp("indicators", "on")
+
+		elif self.bits == [0]:
+			bmp = self.images.loadBmp("indicators", "off")
+
+		else:
+			bmp = self.images.loadBmp("indicators", "off")
+			logging.debug("Don't know how to interpret indicator bits %d fo %s - using off", self.bits[0], self.name)
+
+		self.bmp.SetBitmap(bmp)
+
+
 class SwitchLock(RRWidget):
 	def __init__(self, parent, name, images):
-		RRWidget.__init__(self, parent)
+		RRWidget.__init__(self, parent, name)
 		vsz = wx.BoxSizer(wx.VERTICAL)
 		mtBitMap = wx.Bitmap(32, 32)
 
@@ -312,9 +363,109 @@ class SwitchLock(RRWidget):
 		self.bmp.SetBitmap(bmp)
 
 
+class SwitchControl(RRWidget):
+	def __init__(self, parent, name, images):
+		RRWidget.__init__(self, parent, name)
+		vsz = wx.BoxSizer(wx.VERTICAL)
+		mtBitMap = wx.Bitmap(32, 32)
+
+		self.images = images
+
+		self.bits = [0, 0]
+		self.name = name
+		self.parent = parent
+
+		self.bmp = wx.StaticBitmap(self.parent, wx.ID_ANY, size=wx.Size(32, 32), bitmap=mtBitMap)
+		self.stName = wx.StaticText(self.parent, wx.ID_ANY, self.name)
+
+		vsz.AddSpacer(10)
+		vsz.Add(self.bmp)
+		vsz.AddSpacer(10)
+		vsz.Add(self.stName)
+		vsz.AddSpacer(10)
+
+		self.AddSpacer(10)
+		self.Add(vsz)
+		self.AddSpacer(10)
+		self.Layout()
+
+		self.ShowValue()
+
+	def UpdateBits(self, bx, val):
+		self.bits[bx] = 1 if val != 0 else 0
+		print("YardSW %s update bits: %d %d" % (self.name, bx, val))
+		print("bits = %s" % str(self.bits))
+		self.ShowValue()
+
+	def ShowValue(self):
+		if self.bits == [0, 0]:
+			bmp = self.images.loadBmp("switchcontrols", "neutral")
+
+		elif self.bits == [0, 1]:
+			bmp = self.images.loadBmp("switchcontrols", "reverse")
+
+		elif self.bits == [1, 0]:
+			bmp = self.images.loadBmp("switchcontrols", "normal")
+
+		elif self.bits == [1, 1]:
+			bmp = self.images.loadBmp("switchcontrols", "neutral")
+
+		else:
+			bmp = self.images.loadBmp("switchcontrols", "neutral")
+			logging.debug("Don't know how to interpret switch control bits %d, %d for switch %s - using neutral", self.bits[0],self.bits[1], self.name)
+
+		self.bmp.SetBitmap(bmp)
+
+
+class Button(RRWidget):
+	def __init__(self, parent, name, images):
+		RRWidget.__init__(self, parent, name)
+		vsz = wx.BoxSizer(wx.VERTICAL)
+		mtBitMap = wx.Bitmap(32, 32)
+
+		self.images = images
+
+		self.bits = [0]
+		self.name = name
+		self.parent = parent
+
+		self.bmp = wx.StaticBitmap(self.parent, wx.ID_ANY, size=wx.Size(32, 32), bitmap=mtBitMap)
+		self.stName = wx.StaticText(self.parent, wx.ID_ANY, self.name)
+
+		vsz.AddSpacer(10)
+		vsz.Add(self.bmp)
+		vsz.AddSpacer(10)
+		vsz.Add(self.stName)
+		vsz.AddSpacer(10)
+
+		self.AddSpacer(10)
+		self.Add(vsz)
+		self.AddSpacer(10)
+		self.Layout()
+
+		self.ShowValue()
+
+	def UpdateBits(self, bx, val):
+		self.bits[bx] = 1 if val != 0 else 0
+		self.ShowValue()
+
+	def ShowValue(self):
+		if self.bits == [0]:
+			bmp = self.images.loadBmp("buttons", "off")
+
+		elif self.bits == [1]:
+			bmp = self.images.loadBmp("buttons", "on")
+
+		else:
+			bmp = self.images.loadBmp("buttons", "off")
+			logging.debug("Don't know how to interpret button bits %d for button %s - using neutral", self.bits[0], self.name)
+
+		self.bmp.SetBitmap(bmp)
+
+
 class OccupancyIndicator(RRWidget):
 	def __init__(self, parent, name, images):
-		RRWidget.__init__(self, parent)
+		RRWidget.__init__(self, parent, name)
 		vsz = wx.BoxSizer(wx.VERTICAL)
 		mtBitMap = wx.Bitmap(32, 32)
 
@@ -358,9 +509,55 @@ class OccupancyIndicator(RRWidget):
 		self.bmp.SetBitmap(bmp)
 
 
+class StopRelay(RRWidget):
+	def __init__(self, parent, name, images):
+		RRWidget.__init__(self, parent, name)
+		vsz = wx.BoxSizer(wx.VERTICAL)
+		mtBitMap = wx.Bitmap(32, 32)
+
+		self.images = images
+
+		self.bits = [0]
+		self.name = name
+		self.parent = parent
+
+		self.bmp = wx.StaticBitmap(self.parent, wx.ID_ANY, size=wx.Size(32, 32), bitmap=mtBitMap)
+		self.stName = wx.StaticText(self.parent, wx.ID_ANY, self.name)
+
+		vsz.AddSpacer(10)
+		vsz.Add(self.bmp)
+		vsz.AddSpacer(10)
+		vsz.Add(self.stName)
+		vsz.AddSpacer(10)
+
+		self.AddSpacer(10)
+		self.Add(vsz)
+		self.AddSpacer(10)
+		self.Layout()
+
+		self.ShowValue()
+
+	def UpdateBits(self, bx, val):
+		self.bits[bx] = 1 if val != 0 else 0
+		self.ShowValue()
+
+	def ShowValue(self):
+		if self.bits == [1]:
+			bmp = self.images.loadBmp("stoprelays", "active")
+
+		elif self.bits == [0]:
+			bmp = self.images.loadBmp("stoprelays", "inactive")
+
+		else:
+			bmp = self.images.loadBmp("stoprelays", "inactive")
+			logging.debug("Don't know how to interpret stop relay bits %d for %s - using inactive", self.bits[0], self.name)
+
+		self.bmp.SetBitmap(bmp)
+
+
 class SwitchPosition(RRWidget):
 	def __init__(self, parent, panel, name, images, init):
-		RRWidget.__init__(self, parent)
+		RRWidget.__init__(self, parent, name)
 		vsz = wx.BoxSizer(wx.VERTICAL)
 
 		self.images = images
@@ -383,10 +580,23 @@ class SwitchPosition(RRWidget):
 		self.AddSpacer(10)
 		self.Layout()
 
+	def PerformAction(self, by, bi, bx, val):
+		logging.debug("switch position PA")
+		if val == 0:
+			return
+
+		if bx == 0:
+			self.bits = [1, 0]
+		else:
+			self.bits = [0, 1]
+		self.rb.SetSelection(bx)
+
+		self.panel.SendSwitchPositionValue(self.name, bx)
+
 
 class BlockOccupancy(RRWidget):
 	def __init__(self, parent, panel, name, images):
-		RRWidget.__init__(self, parent)
+		RRWidget.__init__(self, parent, name)
 		vsz = wx.BoxSizer(wx.VERTICAL)
 
 		self.images = images
@@ -409,9 +619,35 @@ class BlockOccupancy(RRWidget):
 		self.Layout()
 
 
+class Breaker(RRWidget):
+	def __init__(self, parent, panel, name, images):
+		RRWidget.__init__(self, parent, name)
+		vsz = wx.BoxSizer(wx.VERTICAL)
+
+		self.images = images
+
+		self.bits = [1]
+		self.name = name
+		self.parent = parent
+		self.panel = panel
+
+		self.cb = wx.CheckBox(self.parent, wx.ID_ANY, name)
+		self.cb.SetValue(True)
+		self.parent.Bind(wx.EVT_CHECKBOX, self.panel.OnBreaker, self.cb)
+
+		vsz.AddSpacer(10)
+		vsz.Add(self.cb)
+		vsz.AddSpacer(10)
+
+		self.AddSpacer(10)
+		self.Add(vsz)
+		self.AddSpacer(10)
+		self.Layout()
+
+
 class RouteSelection(RRWidget):
-	def __init__(self, parent, panel, groupname, names, images, init):
-		RRWidget.__init__(self, parent)
+	def __init__(self, parent, panel, groupname, names, grpbits, images, init):
+		RRWidget.__init__(self, parent, groupname)
 		vsz = wx.BoxSizer(wx.VERTICAL)
 
 		self.images = images
@@ -421,6 +657,7 @@ class RouteSelection(RRWidget):
 		self.names = names
 		self.parent = parent
 		self.panel = panel
+		self.grpbits = grpbits
 
 		self.rb = wx.RadioBox(self.parent, wx.ID_ANY, label=groupname, choices=names, majorDimension=1, style=wx.RA_SPECIFY_COLS)
 		self.rb.SetSelection(init)
@@ -435,10 +672,28 @@ class RouteSelection(RRWidget):
 		self.AddSpacer(10)
 		self.Layout()
 
+	def PerformAction(self, by, bi, bx, val):
+		print("route selection PA")
+		if val == 0:
+			return
+
+		print("RtSelPA: %s %s" % (bx, val))
+		print("Is %s in %s" % ([by, bi], self.grpbits))
+		try:
+			ix = self.grpbits.index([by, bi])
+		except ValueError:
+			logging.debug("%s is not in %s" % ((by, bi), self.grpbits))
+			return
+
+		print("found index: %s" % ix)
+		self.rb.SetSelection(ix)
+
+		self.panel.SendRouteSelectionValue(self.groupname, ix)
+
 
 class SignalLever(RRWidget):
 	def __init__(self, parent, panel, name, images, disabled=None):
-		RRWidget.__init__(self, parent)
+		RRWidget.__init__(self, parent, name)
 		if disabled is None:
 			disabled = []
 		vsz = wx.BoxSizer(wx.VERTICAL)
@@ -499,7 +754,7 @@ class SignalLever(RRWidget):
 
 class Toggle(RRWidget):
 	def __init__(self, parent, panel, name, images):
-		RRWidget.__init__(self, parent)
+		RRWidget.__init__(self, parent, name)
 		vsz = wx.BoxSizer(wx.VERTICAL)
 
 		self.images = images

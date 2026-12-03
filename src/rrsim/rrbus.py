@@ -59,6 +59,9 @@ class Bus:
 		logging.info("successfully connected")
 		return True
 
+	def isOpen(self):
+		return self.port is not None
+
 	def close(self):
 		logging.info("closing serial port %s" % self.tty)
 		self.port.close()
@@ -67,6 +70,8 @@ class Bus:
 
 	def cancelRead(self):
 		self.cancelled = True
+		if not self.initialized:
+			return
 		self.port.cancel_read()
 
 	def recv(self, nbytes):
@@ -271,9 +276,14 @@ class RailroadBus(threading.Thread):
 			self.nodeMap[addr] = NodeIO(addr, nm, nb, self.rrBus)
 
 	def SetPort(self, port):
-		self.rrBus = Bus(port)  #  was "COM13"
+		self.rrBus = Bus(port)
+		if not self.rrBus.isOpen():
+			return False
+
 		for nd in self.nodeMap.values():
 			nd.SetBus(self.rrBus)
+
+		return True
 
 	def GetValues(self):
 		v = {}

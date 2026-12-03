@@ -1,20 +1,14 @@
 import wx
-import logging
 
+from rrsim.nodedlg import NodeDlg
 from rrsim.rrwidget import HighSignal, DwarfSignal, SignalIndicator, BreakerIndicator, SwitchLock, OccupancyIndicator, \
 	SwitchPosition, BlockOccupancy, RouteSelection, SignalLever, Toggle
 
 
-class Yard(wx.Dialog):
-	def __init__(self, parent, rrbus, address, images):
-		wx.Dialog.__init__(self, parent, wx.ID_ANY, "Yard", size=wx.Size(400, 400))
-		self.parent = parent
-		self.rrbus = rrbus
-		self.address = address
-		self.SetTitle("Yard (0x%02x)" % address)
-		self.images = images
-		self.obytes = [b'\x00' for _ in range(6)]
-		self.Bind(wx.EVT_CLOSE, self.onClose)
+class Yard(NodeDlg):
+	def __init__(self, parent, rrbus, name, address, nbytes, images):
+		NodeDlg.__init__(self, parent, rrbus, name, address, nbytes, images)
+
 		self.HighSignals = [
 			["Y34L", [[3, 1], [3, 2], [3, 3]]]
 		]
@@ -53,6 +47,7 @@ class Yard(wx.Dialog):
 			["YSw29", [[5, 4]]],
 			["YSw33", [[5, 5]]],
 		]
+
 		self.OccupancyIndicators = [
 			["L20", [[4, 1]]],
 			["P50", [[4, 2]]],
@@ -64,13 +59,13 @@ class Yard(wx.Dialog):
 
 		self.BlockOccupancies = {
 			"Y70": [[4, 3]],
-			"Wtr OS East": [[4, 4]],
 			"Y81": [[5, 3]],
 			"Y82": [[4, 6]],
 			"Y83": [[4, 7]],
 			"Y84": [[5, 0]],
-			"Wtr OS West": [[5, 1]],
 			"Y87": [[5, 2]],
+			"WY OS E": [[4, 4]],
+			"WY OS W": [[5, 1]],
 		}
 
 		self.RouteGroups = {
@@ -226,6 +221,10 @@ class Yard(wx.Dialog):
 
 		for name in self.SwitchPositions.keys():
 			hs = SwitchPosition(box, self, name, self.images, self.SwitchPositions[name]["init"])
+			bits = self.SwitchPositions[name]["pos"]
+			for bx in range(len(bits)):
+				if bits[bx] is not None:
+					self.actionsMap[tuple(bits[bx])] = [hs, bx]
 
 			hsz.Add(hs)
 
@@ -269,8 +268,17 @@ class Yard(wx.Dialog):
 				init += 1
 			else:
 				init = 0
-			rs = RouteSelection(box, self, group, names, images, init)
+
+			bits = []
+			for grp in grpinfo.values():
+				bits.append(grp["pos"])
+
+			rs = RouteSelection(box, self, group, names, bits, images, init)
 			hsz.Add(rs)
+
+			for name in grpinfo:
+				bits = grpinfo[name]["pos"]
+				self.actionsMap[tuple(bits)] = [rs, 0]
 
 		bsizer.Add(hsz)
 		box.SetSizer(bsizer)
@@ -340,106 +348,3 @@ class Yard(wx.Dialog):
 					index = i
 					break
 			self.SendRouteSelectionValue(rtgroup, index)
-
-	def OnSwitchPosition(self, event):
-		rb = event.GetEventObject()
-		name = rb.GetLabel()
-		choice = event.GetInt()
-		self.SendSwitchPositionValue(name, choice)
-
-	def SendSwitchPositionValue(self, name, choice):
-		lbytes = []
-		lbits = []
-		lvalues = []
-		for i in range(2):
-			value = 1 if i == choice else 0
-			switchpos = self.SwitchPositions[name]["pos"][i]
-			lbytes.append(switchpos[0])
-			lbits.append(switchpos[1])
-			lvalues.append(value)
-
-		self.rrbus.SetInputBits(self.address, lbytes, lbits, lvalues)
-
-	def OnBlockOccupancy(self, event):
-		cb = event.GetEventObject()
-		name = cb.GetLabel()
-		occ = 1 if cb.IsChecked() else 0
-		self.SendBlockOccupancyValue(name, occ)
-
-	def SendBlockOccupancyValue(self, name, value):
-		occpos = self.BlockOccupancies[name][0]
-		self.rrbus.SetInputBits(self.address, [occpos[0]], [occpos[1]], [value])
-
-	def OnRouteSelection(self, event):
-		rg = event.GetEventObject()
-		name = rg.GetLabel()
-		choice = event.GetInt()
-		self.SendRouteSelectionValue(name, choice)
-
-		#  "Y81 West": {"pos": [3, 7], "init": 1},
-
-	def SendRouteSelectionValue(self, name, choice):
-		lbytes = []
-		lbits = []
-		lvalues = []
-		groupInfo = self.RouteGroups[name]
-		routeName = list(groupInfo.keys())[choice]
-		for rtnm, info in groupInfo.items():
-			pos = info["pos"]
-			lbytes.append(pos[0])
-			lbits.append(pos[1])
-			lvalues.append(1 if rtnm == routeName else 0)
-
-		self.rrbus.SetInputBits(self.address, lbytes, lbits, lvalues)
-
-	def OnSignalLever(self, event):
-		rb = event.GetEventObject()
-		sl = rb.user_data
-		slName, slFlags = sl.GetValue()
-		self.ShowSignalLeverValue(slName, slFlags)
-
-	def ShowSignalLeverValue(self, slName, slFlags):
-		bitPositions = self.SignalLevers[slName]
-
-		lbytes = []
-		lbits = []
-		lvalues = []
-
-		for bx in range(len(bitPositions)):
-			if bitPositions[bx] is None:
-				pass
-			elif slFlags[bx]:
-				lbytes.append(bitPositions[bx][0])
-				lbits.append(bitPositions[bx][1])
-				lvalues.append(1)
-			else:
-				lbytes.append(bitPositions[bx][0])
-				lbits.append(bitPositions[bx][1])
-				lvalues.append(0)
-
-		self.rrbus.SetInputBits(self.address, lbytes, lbits, lvalues)
-
-	def OnToggle(self, event):
-		cb = event.GetEventObject()
-		name = cb.GetLabel()
-		toggle = 1 if cb.IsChecked() else 0
-		self.SendToggleValue(name, toggle)
-
-	def SendToggleValue(self, name, value):
-		togpos = self.Toggles[name][0]
-		self.rrbus.SetInputBits(self.address, [togpos[0]], [togpos[1]], [value])
-
-	def UpdateBits(self, obytes, changedBits):
-		# print("Yard update: %s   %s" % (str(obytes), str(changedBits)))
-		self.obytes = [b for b in obytes]
-		for by, bi, val in changedBits:
-			if (by, bi) in self.widgetMap:
-				# print("Byte %d bit %d value %d triggers" % (by, bi, val))
-				widget, bx = self.widgetMap[(by, bi)]
-				widget.UpdateBits(bx, val)
-		self.Layout()
-		self.Refresh()
-
-	def onClose(self, _):
-		self.Hide()
-

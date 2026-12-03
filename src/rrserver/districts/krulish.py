@@ -59,10 +59,10 @@ class Krulish(District):
 			b.AddStoppingBlocks([sbe, sbw])
 
 			# virtual signals - these do not physically exist and are given no bit positione
-			self.rr.AddSignal("N10W",  self, n, addr, [])
-			self.rr.AddSignal("N20W",  self, n, addr, [])
-			self.rr.AddSignal("S11E",  self, n, addr, [])
-			self.rr.AddSignal("S21E",  self, n, addr, [])
+			# self.rr.AddSignal("N10W",  self, n, addr, [])
+			# self.rr.AddSignal("N20W",  self, n, addr, [])
+			# self.rr.AddSignal("S11E",  self, n, addr, [])
+			# self.rr.AddSignal("S21E",  self, n, addr, [])
 
 			# virtual blocks
 			self.rr.AddBlock("KOSN10S11", self, n, addr, [], False)

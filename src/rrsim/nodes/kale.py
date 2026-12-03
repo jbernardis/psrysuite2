@@ -1,19 +1,13 @@
 import wx
-import logging
 
+from rrsim.nodedlg import NodeDlg
 from rrsim.rrwidget import DwarfSignal, SlowSignal, SwitchPosition, BlockOccupancy
 
 
-class Kale(wx.Dialog):
-	def __init__(self, parent, rrbus, address, images):
-		wx.Dialog.__init__(self, parent, wx.ID_ANY, "Kale", size=wx.Size(400, 400))
-		self.parent = parent
-		self.rrbus = rrbus
-		self.address = address
-		self.SetTitle("Kale (0x%02x)" % address)
-		self.images = images
-		self.obytes = [b'\x00' for _ in range(3)]
-		self.Bind(wx.EVT_CLOSE, self.onClose)
+class Kale(NodeDlg):
+	def __init__(self, parent, rrbus, name, address, nbytes, images):
+		NodeDlg.__init__(self, parent, rrbus, name, address, nbytes, images)
+
 		self.DwarfSignals = [
 			["Y20D", [[0, 7]]],
 			["Y20H", [[0, 6]]],
@@ -43,14 +37,14 @@ class Kale(wx.Dialog):
 		self.BlockOccupancies = {
 			"Y10": [[2, 7]],
 			"Y30": [[1, 6]],
-			"Kale OS 1": [[2, 5]],
-			"Kale OS 2": [[2, 4]],
-			"Kale OS 3": [[2, 6]],
-			"Kale OS 4": [[1, 7]],
 			"Y50": [[2, 3]],
 			"Y51": [[2, 2]],
 			"Y52": [[2, 1]],
 			"Y53": [[2, 0]],
+			"Kale OS 1": [[2, 5]],
+			"Kale OS 2": [[2, 4]],
+			"Kale OS 3": [[2, 6]],
+			"Kale OS 4": [[1, 7]],
 		}
 		self.widgetMap = {}
 
@@ -98,6 +92,11 @@ class Kale(wx.Dialog):
 		for name in self.SwitchPositions.keys():
 			hs = SwitchPosition(box, self, name, self.images, self.SwitchPositions[name]["init"])
 
+			bits = self.SwitchPositions[name]["pos"]
+			for bx in range(len(bits)):
+				if bits[bx] is not None:
+					self.actionsMap[tuple(bits[bx])] = [hs, bx]
+
 			hsz.Add(hs)
 
 		bsizer.Add(hsz)
@@ -136,51 +135,6 @@ class Kale(wx.Dialog):
 		self.Initialize()
 
 	def Initialize(self):
-		pass
-		# for swname in self.SwitchPositions.keys():
-		# 	init = self.SwitchPositions[swname]["init"]
-		# 	self.SendSwitchPositionValue(swname, init)
-
-	def OnSwitchPosition(self, event):
-		rb = event.GetEventObject()
-		name = rb.GetLabel()
-		choice = event.GetInt()
-		self.SendSwitchPositionValue(name, choice)
-
-	def SendSwitchPositionValue(self, name, choice):
-		lbytes = []
-		lbits = []
-		lvalues = []
-		for i in range(2):
-			value = 1 if i == choice else 0
-			switchpos = self.SwitchPositions[name]["pos"][i]
-			lbytes.append(switchpos[0])
-			lbits.append(switchpos[1])
-			lvalues.append(value)
-
-		self.rrbus.SetInputBits(self.address, lbytes, lbits, lvalues)
-
-	def OnBlockOccupancy(self, event):
-		cb = event.GetEventObject()
-		name = cb.GetLabel()
-		occ = 1 if cb.IsChecked() else 0
-		self.SendBlockOccupancyValue(name, occ)
-
-	def SendBlockOccupancyValue(self, name, value):
-		occpos = self.BlockOccupancies[name][0]
-		self.rrbus.SetInputBits(self.address, [occpos[0]], [occpos[1]], [value])
-
-	def UpdateBits(self, obytes, changedBits):
-		# print("Yard update: %s   %s" % (str(obytes), str(changedBits)))
-		self.obytes = [b for b in obytes]
-		for by, bi, val in changedBits:
-			if (by, bi) in self.widgetMap:
-				# print("Byte %d bit %d value %d triggers" % (by, bi, val))
-				widget, bx = self.widgetMap[(by, bi)]
-				widget.UpdateBits(bx, val)
-		self.Layout()
-		self.Refresh()
-
-	def onClose(self, _):
-		self.Hide()
-
+		for swname in self.SwitchPositions.keys():
+			init = self.SwitchPositions[swname]["init"]
+			self.SendSwitchPositionValue(swname, init)

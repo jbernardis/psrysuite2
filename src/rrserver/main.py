@@ -518,8 +518,10 @@ class ServerMain:
 
 			a = sig.Aspect()
 			if wantedaspect == 0 and a == 0:
+				logging.debug("skipping signal click because both wanted signal and current signal are 0")
 				return
 			if wantedaspect != 0 and a != 0:
+				logging.debug("skipping signal click because both wanted signal = %d current signal == %d" % (wantedaspect, a))
 				return
 
 		self.rr.SignalClick(signame, callon=callon, silent=silent)

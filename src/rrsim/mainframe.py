@@ -8,8 +8,18 @@ import serial.tools.list_ports
 from rrsim.rrbus import RailroadBus
 from rrsim.images import Images
 
+from rrsim.nodedlg import YARD, KALE, EASTJCT, CORNELL, YARDSW, PARSONS, PORTA, PORTB, LATHAM, CARLTON, DELL, FOSS, \
+	HYDEJCT, HYDE, SHORE, KRULISH, NASSAUW, NASSAUE, NASSAUNX, BANK, CLIVEDEN, GREENMTN, CLIFF, SHEFFIELD
+
 from rrsim.nodes.yard import Yard
 from rrsim.nodes.kale import Kale
+from rrsim.nodes.eastendjct import EastEndJct
+from rrsim.nodes.cornell import Cornell
+from rrsim.nodes.yardsw import YardSW
+from rrsim.nodes.latham import Latham
+from rrsim.nodes.carlton import Carlton
+from rrsim.nodes.dell import Dell
+from rrsim.nodes.foss import Foss
 
 (UpdateEvent, EVT_UPDATE) = wx.lib.newevent.NewEvent()
 
@@ -24,8 +34,6 @@ class RRSimFrame(wx.Frame):
 		self.Bind(EVT_UPDATE, self.OnUpdateEvent)
 
 		self.SetBackgroundColour(wx.Colour(171, 171, 171))
-
-		print(self.GetBackgroundColour())
 
 		self.nodeMap = {}
 
@@ -44,36 +52,48 @@ class RRSimFrame(wx.Frame):
 
 		self.cbPorts = wx.ComboBox(self.bkg, wx.ID_ANY, ports[0], choices=ports, pos=wx.Point(220, 610))
 
-		self.dlgYard = Yard(self, self.rrBus, 0x11, self.images)
-		self.nodeMap[0x11] = self.dlgYard
+		self.nodes = [
+			[Yard, "Yard", YARD, 6, wx.Point(100, 300)],
+			[Kale, "Kale", KALE, 3, wx.Point(100, 350)],
+			[EastEndJct, "East End Jct", EASTJCT, 2, wx.Point(200, 190)],
+			[Cornell, "Cornell Jct", CORNELL, 2, wx.Point(650, 230)],
+			[YardSW, "Yard Switch", YARDSW, 5, wx.Point(100, 400)],
+			[Latham, "Latham", LATHAM, 5, wx.Point(840, 230)],
+			[Carlton, "Carlton", CARLTON, 5, wx.Point(990, 430)],
+			[Dell, "Dell", DELL, 4, wx.Point(700, 600)],
+			[Foss, "Foss", FOSS, 3, wx.Point(300, 450)],
+		]
 
-		self.bYard = wx.Button(self.bkg, wx.ID_ANY, "Yard\n0x11", pos=wx.Point(100, 300), size=BTNSZ)
-		self.Bind(wx.EVT_BUTTON, lambda event, addr=0x11: self.OnBNode(event, addr), self.bYard)
+		self.buttons = []
 
-		self.dlgKale = Kale(self, self.rrBus, 0x12, self.images)
-		self.nodeMap[0x12] = self.dlgKale
+		for nclass, name, address, nbytes, loc in self.nodes:
+			dlg = nclass(self, self.rrBus, name, address, nbytes, self.images)
+			self.nodeMap[address] = dlg
 
-		self.bKale = wx.Button(self.bkg, wx.ID_ANY, "Kale\n0x12", pos=wx.Point(100, 350), size=BTNSZ)
-		self.Bind(wx.EVT_BUTTON, lambda event, addr=0x12: self.OnBNode(event, addr), self.bKale)
+			label = "%s\n0x%02x" % (name, address)
+			btn = wx.Button(self.bkg, wx.ID_ANY, label, pos=loc, size=BTNSZ)
+			self.Bind(wx.EVT_BUTTON, lambda event, addr=address: self.OnBNode(event, addr), btn)
+			self.buttons.append(btn)
 
 		self.EnableButtons(False)
 
 	def EnableButtons(self, flag=True):
-		self.bYard.Enable(flag)
-		self.bKale.Enable(flag)
+		for b in self.buttons:
+			b.Enable(flag)
 
 	def BConnect(self, _):
-		self.bConnect.Enable(False)
-
-		self.rrBus.GetValues()
-
 		p = self.cbPorts.GetValue()
 		logging.info("port set to %s" % p)
 
-		self.rrBus.SetPort(p)
-		self.rrBus.start()
-
-		self.EnableButtons(True)
+		if not self.rrBus.SetPort(p):
+			logging.error("Unable to open port %s" % p)
+			dlg = wx.MessageDialog(self, "Unable to open port %s" % p, "Error", wx.OK | wx.ICON_ERROR)
+			dlg.ShowModal()
+			dlg.Destroy()
+		else:
+			self.bConnect.Enable(False)
+			self.rrBus.start()
+			self.EnableButtons(True)
 
 	def OnBNode(self, evt, addr):
 		try:
@@ -88,6 +108,17 @@ class RRSimFrame(wx.Frame):
 	def UpdateBits(self, cmd):  #  thread context
 		evt = UpdateEvent(data=cmd)
 		wx.QueueEvent(self, evt)
+
+	def PerformTriggeredAction(self, actions):
+		print("Mainframe: Perform triggered action: %s" % str(actions))
+		for addr, by, bi, val in actions:
+			try:
+				dlg = self.nodeMap[addr]
+			except KeyError:
+				logging.error("Skip action %d %d %d because address 0x%x is unknown" % (by, bi, val, addr))
+				continue
+
+			dlg.PerformAction(by, bi, val)
 
 	def OnUpdateEvent(self, event):
 		print("UpdateBits: %s" % str(event.data))
@@ -114,7 +145,7 @@ class RRSimFrame(wx.Frame):
 		except Exception as e:
 			logging.debug("Exception %s when trying to kill bus IO thread" % str(e))
 
-		self.dlgYard.Destroy()
-		self.dlgKale.Destroy()
+		for dlg in self.nodeMap.values():
+			dlg.Destroy()
 
 		self.Destroy()

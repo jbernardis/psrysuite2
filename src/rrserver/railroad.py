@@ -852,6 +852,7 @@ class Railroad:
 			rte.node.SetInputBit(bt[0][0], bt[0][1], 0)
 
 	def SignalClick(self, signm, callon=False, silent=False):
+		logging.debug("entering signal click for sig %s" % signm)
 		try:
 			sig = self.signals[signm]
 		except KeyError:
@@ -872,8 +873,10 @@ class Railroad:
 
 		osName = self.DetermineSignalOS(signm)
 		if osName is None:
+			logging.debug("unable to determine OS")
 			return
 
+		logging.debug("OS name = %s" % osName)
 		msgs = []
 
 		osb = self.blocks[osName].OS()
@@ -895,6 +898,7 @@ class Railroad:
 
 		try:
 			aspect = self.CalculateAspect(sig, osName, moving, callon, None, silent=silent)
+			logging.debug("calculated aspect = %d" % aspect)
 			if aspect is None:
 				return
 
@@ -902,7 +906,9 @@ class Railroad:
 			logging.warning("Exception %s in calc aspect %s" % (str(e), signm))
 			return
 
+		logging.debug("before apply, message count = %d" % len(msgs))
 		msgs.extend(self.ApplyAspect(aspect, sig, osName, callon))
+		logging.debug("after apply, message count = %d" % len(msgs))
 		msgs.extend(sig.GetEventMessages())
 		for m in msgs:
 			self.RailroadEvent(m)
