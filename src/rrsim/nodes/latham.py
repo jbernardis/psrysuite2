@@ -1,8 +1,6 @@
 import wx
 
 from rrsim.nodedlg import NodeDlg
-from rrsim.rrwidget import SwitchControl, SwitchPosition, HighSignal, DwarfSignal, OccupancyIndicator, StopRelay,\
-	BlockOccupancy, Breaker
 
 
 class Latham(NodeDlg):
@@ -99,148 +97,31 @@ class Latham(NodeDlg):
 		vsz = wx.BoxSizer(wx.VERTICAL)
 		vsz.AddSpacer(5)
 
-		signals = {}
-
-		box = wx.StaticBox(self, wx.ID_ANY, "Signals")
-		topBorder, otherBorder = box.GetBordersForSizer()
-		bsizer = wx.BoxSizer(wx.VERTICAL)
-		bsizer.AddSpacer(topBorder)
-
-		for name, bits in self.HighSignals:
-			hs = HighSignal(box, name, self.images)
-			for bx in range(3):
-				self.widgetMap[tuple(bits[bx])] = [hs, bx]
-
-			signals[name] = hs
-
-		for name, bits in self.DwarfSignals:
-			hs = DwarfSignal(box, name, self.images)
-			self.widgetMap[tuple(bits[0])] = [hs, 0]
-
-			signals[name] = hs
-
-		hsz = wx.BoxSizer(wx.HORIZONTAL)
-		for n in sorted(signals.keys()):
-			hsz.Add(signals[n])
-		bsizer.Add(hsz)
-		box.SetSizer(bsizer)
-
+		box = self.SignalBox()
 		vsz.Add(box)
 		vsz.AddSpacer(5)
 
-		box = wx.StaticBox(self, wx.ID_ANY, "Turnout Controls")
-		topBorder, otherBorder = box.GetBordersForSizer()
-		bsizer = wx.BoxSizer(wx.VERTICAL)
-		bsizer.AddSpacer(topBorder)
-
-		hsz = wx.BoxSizer(wx.HORIZONTAL)
-
-		for name, bits in self.SwitchControls:
-			hs = SwitchControl(box, name, self.images)
-			for bx in range(2):
-				self.widgetMap[tuple(bits[bx])] = [hs, bx]
-
-			hsz.Add(hs)
-
-		bsizer.Add(hsz)
-		box.SetSizer(bsizer)
-
+		box = self.SwitchControlBox()
 		vsz.Add(box)
 		vsz.AddSpacer(5)
 
-		box = wx.StaticBox(self, wx.ID_ANY, "Occupancy Indicators")
-		topBorder, otherBorder = box.GetBordersForSizer()
-		bsizer = wx.BoxSizer(wx.VERTICAL)
-		bsizer.AddSpacer(topBorder)
-
-		hsz = wx.BoxSizer(wx.HORIZONTAL)
-
-		for name, bits in self.OccupancyIndicators:
-			hs = OccupancyIndicator(box, name, self.images)
-			self.widgetMap[tuple(bits[0])] = [hs, 0]
-
-			hsz.Add(hs)
-
-		bsizer.Add(hsz)
-		box.SetSizer(bsizer)
-
+		box = self.OccupancyIndBox()
 		vsz.Add(box)
 		vsz.AddSpacer(5)
 
-		box = wx.StaticBox(self, wx.ID_ANY, "Stop Relays")
-		topBorder, otherBorder = box.GetBordersForSizer()
-		bsizer = wx.BoxSizer(wx.VERTICAL)
-		bsizer.AddSpacer(topBorder)
-
-		hsz = wx.BoxSizer(wx.HORIZONTAL)
-
-		for name, bits in self.StopRelays:
-			hs = StopRelay(box, name, self.images)
-			self.widgetMap[tuple(bits[0])] = [hs, 0]
-
-			hsz.Add(hs)
-
-		bsizer.Add(hsz)
-		box.SetSizer(bsizer)
-
+		box = self.StopRelayBox()
 		vsz.Add(box)
 		vsz.AddSpacer(5)
 
-		box = wx.StaticBox(self, wx.ID_ANY, "Turnout Positions")
-		topBorder, otherBorder = box.GetBordersForSizer()
-		bsizer = wx.BoxSizer(wx.VERTICAL)
-		bsizer.AddSpacer(topBorder)
-
-		hsz = wx.BoxSizer(wx.HORIZONTAL)
-
-		for name in self.SwitchPositions.keys():
-			hs = SwitchPosition(box, self, name, self.images, self.SwitchPositions[name]["init"])
-			bits = self.SwitchPositions[name]["pos"]
-			for bx in range(len(bits)):
-				if bits[bx] is not None:
-					self.actionsMap[tuple(bits[bx])] = [hs, bx]
-
-			hsz.Add(hs)
-
-		bsizer.Add(hsz)
-		box.SetSizer(bsizer)
-
+		box = self.SwitchPositionBox()
 		vsz.Add(box)
 		vsz.AddSpacer(5)
 
-		box = wx.StaticBox(self, wx.ID_ANY, "Block Occupancy")
-		topBorder, otherBorder = box.GetBordersForSizer()
-		bsizer = wx.BoxSizer(wx.VERTICAL)
-		bsizer.AddSpacer(topBorder)
-
-		hsz = wx.BoxSizer(wx.HORIZONTAL)
-
-		for name in self.BlockOccupancies.keys():
-			hs = BlockOccupancy(box, self, name, self.images)
-
-			hsz.Add(hs)
-
-		bsizer.Add(hsz)
-		box.SetSizer(bsizer)
-
+		box = self.BlockOccupancyBox()
 		vsz.Add(box)
 		vsz.AddSpacer(5)
 
-		box = wx.StaticBox(self, wx.ID_ANY, "Breakers")
-		topBorder, otherBorder = box.GetBordersForSizer()
-		bsizer = wx.BoxSizer(wx.VERTICAL)
-		bsizer.AddSpacer(topBorder)
-
-		hsz = wx.BoxSizer(wx.HORIZONTAL)
-
-		for name in self.Breakers:
-			hs = Breaker(box, self, name, self.images)
-
-			hsz.Add(hs)
-
-		bsizer.Add(hsz)
-		box.SetSizer(bsizer)
-
+		box = self.BreakerBox()
 		vsz.Add(box)
 		vsz.AddSpacer(5)
 

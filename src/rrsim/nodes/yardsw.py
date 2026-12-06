@@ -93,23 +93,24 @@ class YardSW(NodeDlg):
 		vsz = wx.BoxSizer(wx.VERTICAL)
 		vsz.AddSpacer(5)
 
-		box = wx.StaticBox(self, wx.ID_ANY, "Turnout Controls")
-		topBorder, otherBorder = box.GetBordersForSizer()
-		bsizer = wx.BoxSizer(wx.VERTICAL)
-		bsizer.AddSpacer(topBorder)
-
-		hsz = wx.BoxSizer(wx.HORIZONTAL)
-
-		for name, bits in self.SwitchControls:
-			hs = SwitchControl(box, name, self.images)
-			for bx in range(2):
-				self.widgetMap[tuple(bits[bx])] = [hs, bx]
-
-			hsz.Add(hs)
-
-		bsizer.Add(hsz)
-		box.SetSizer(bsizer)
-
+		box = self.SwitchControlBox()
+		# box = wx.StaticBox(self, wx.ID_ANY, "Turnout Controls")
+		# topBorder, otherBorder = box.GetBordersForSizer()
+		# bsizer = wx.BoxSizer(wx.VERTICAL)
+		# bsizer.AddSpacer(topBorder)
+		#
+		# hsz = wx.BoxSizer(wx.HORIZONTAL)
+		#
+		# for name, bits in self.SwitchControls:
+		# 	hs = SwitchControl(box, name, self.images)
+		# 	for bx in range(2):
+		# 		self.widgetMap[tuple(bits[bx])] = [hs, bx]
+		#
+		# 	hsz.Add(hs)
+		#
+		# bsizer.Add(hsz)
+		# box.SetSizer(bsizer)
+		#
 		vsz.Add(box)
 		vsz.AddSpacer(5)
 

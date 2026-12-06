@@ -345,15 +345,15 @@ class RailroadBus(threading.Thread):
 				break
 
 			if address is None:
-				print("no address received")
+				logging.error("no address received")
 				self.rrBus.resetInputBuffer()  #  clear out input buffer
 				continue
 
 			addr = int.from_bytes(address[0], signed=False)
 			nd = self.nodeMap.get(addr, None)
 			if nd is None:
-				print("Unknown address: %x" % addr)
-				self.rrBus.resetInputBuffer()  #  clear out input buffer
+				logging.error("Unknown address: %x" % addr)
+				self.rrBus.resetInputBuffer()  # clear out input buffer
 				continue
 
 			if not self.forever:

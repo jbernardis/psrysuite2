@@ -1,4 +1,5 @@
 import wx
+
 # district node addresses
 YARD      = 0x11
 KALE      = 0x12
@@ -25,6 +26,13 @@ GREENMTN  = 0x92
 CLIFF     = 0x93
 SHEFFIELD = 0x95
 
+#  stopping block H30 operates inverted from all others because this relay is also used to power down the block
+invertedStopRelays = ["H30"]
+
+from rrsim.rrwidget import HighSignal, SlowSignal, DwarfSignal, OccupancyIndicator, SwitchLock, SwitchControl, \
+	StopRelay, BreakerIndicator, Indicator, SwitchPosition, Breaker, BlockOccupancy, SignalIndicator, Toggle, \
+	SignalLever, RouteSelection
+
 
 class NodeDlg(wx.Dialog):
 	def __init__(self, parent, rrbus, name, address, nbytes, images):
@@ -39,13 +47,18 @@ class NodeDlg(wx.Dialog):
 		self.SetTitle("%s (0x%02x)" % (name, address))
 		self.Bind(wx.EVT_CLOSE, self.onClose)
 
+		self.SetBackgroundColour(wx.Colour(196, 196, 196))
+
 		self.HighSignals = []
 		self.DwarfSignals = []
+		self.SlowSignals = []
 		self.SignalIndicators = []
 		self.BreakerIndicators = []
 		self.SwitchLocks = []
+		self.SwitchControls = []
 		self.HandSwitchLocks = []
 		self.OccupancyIndicators = []
+		self.StopRelays = []
 		self.Indicators = []
 		self.SwitchPositions = {}
 		self.BlockOccupancies = {}
@@ -60,12 +73,323 @@ class NodeDlg(wx.Dialog):
 		self.widgetMap = {}
 		self.actionsMap = {}
 
+	def SignalBox(self):
+		box = wx.StaticBox(self, wx.ID_ANY, "Signals")
+		topBorder, otherBorder = box.GetBordersForSizer()
+		bsizer = wx.BoxSizer(wx.VERTICAL)
+		bsizer.AddSpacer(topBorder)
+
+		signals = {}
+
+		for name, bits in self.HighSignals:
+			hs = HighSignal(box, name, self.images)
+			for bx in range(len(bits)):
+				self.widgetMap[tuple(bits[bx])] = [hs, bx]
+
+			signals[name] = hs
+
+		for name, bits in self.SlowSignals:
+			hs = SlowSignal(box, name, self.images)
+			for bx in range(len(bits)):
+				self.widgetMap[tuple(bits[bx])] = [hs, bx]
+
+			signals[name] = hs
+
+		for name, bits in self.DwarfSignals:
+			hs = DwarfSignal(box, name, self.images)
+			self.widgetMap[tuple(bits[0])] = [hs, 0]
+
+			signals[name] = hs
+
+		hsz = wx.BoxSizer(wx.HORIZONTAL)
+		for n in sorted(signals.keys()):
+			hsz.Add(signals[n])
+		bsizer.Add(hsz)
+		box.SetSizer(bsizer)
+		return box
+
+	def OccupancyIndBox(self):
+		box = wx.StaticBox(self, wx.ID_ANY, "Occupancy Indicators")
+		topBorder, otherBorder = box.GetBordersForSizer()
+		bsizer = wx.BoxSizer(wx.VERTICAL)
+		bsizer.AddSpacer(topBorder)
+
+		hsz = wx.BoxSizer(wx.HORIZONTAL)
+
+		for name, bits in self.OccupancyIndicators:
+			hs = OccupancyIndicator(box, name, self.images)
+			self.widgetMap[tuple(bits[0])] = [hs, 0]
+
+			hsz.Add(hs)
+
+		bsizer.Add(hsz)
+		box.SetSizer(bsizer)
+		return box
+
+	def HandSwitchLockBox(self):
+		box = wx.StaticBox(self, wx.ID_ANY, "Hand Switch Locks")
+		topBorder, otherBorder = box.GetBordersForSizer()
+		bsizer = wx.BoxSizer(wx.VERTICAL)
+		bsizer.AddSpacer(topBorder)
+
+		hsz = wx.BoxSizer(wx.HORIZONTAL)
+
+		for name, bits in self.HandSwitchLocks:
+			hs = SwitchLock(box, name, self.images)
+			self.widgetMap[tuple(bits[0])] = [hs, 0]
+
+			hsz.Add(hs)
+
+		bsizer.Add(hsz)
+		box.SetSizer(bsizer)
+		return box
+
+	def SwitchControlBox(self):
+		box = wx.StaticBox(self, wx.ID_ANY, "Turnout Controls")
+		topBorder, otherBorder = box.GetBordersForSizer()
+		bsizer = wx.BoxSizer(wx.VERTICAL)
+		bsizer.AddSpacer(topBorder)
+
+		hsz = wx.BoxSizer(wx.HORIZONTAL)
+
+		for name, bits in self.SwitchControls:
+			hs = SwitchControl(box, name, self.images)
+			for bx in range(2):
+				self.widgetMap[tuple(bits[bx])] = [hs, bx]
+
+			hsz.Add(hs)
+
+		bsizer.Add(hsz)
+		box.SetSizer(bsizer)
+		return box
+
+	def StopRelayBox(self):
+		box = wx.StaticBox(self, wx.ID_ANY, "Stop Relays")
+		topBorder, otherBorder = box.GetBordersForSizer()
+		bsizer = wx.BoxSizer(wx.VERTICAL)
+		bsizer.AddSpacer(topBorder)
+
+		hsz = wx.BoxSizer(wx.HORIZONTAL)
+
+		for name, bits in self.StopRelays:
+			hs = StopRelay(box, name, self.images)
+			if name in invertedStopRelays:
+				hs.SetInverted(True)
+
+			self.widgetMap[tuple(bits[0])] = [hs, 0]
+
+			hsz.Add(hs)
+
+		bsizer.Add(hsz)
+		box.SetSizer(bsizer)
+		return box
+
+	def SignalIndBox(self):
+		box = wx.StaticBox(self, wx.ID_ANY, "Signal Indicators")
+		topBorder, otherBorder = box.GetBordersForSizer()
+		bsizer = wx.BoxSizer(wx.VERTICAL)
+		bsizer.AddSpacer(topBorder)
+
+		hsz = wx.BoxSizer(wx.HORIZONTAL)
+
+		for name, bits in self.SignalIndicators:
+			hs = SignalIndicator(box, name, self.images)
+			for bx in range(3):
+				if bits[bx] is not None:
+					self.widgetMap[tuple(bits[bx])] = [hs, bx]
+
+			hsz.Add(hs)
+
+		bsizer.Add(hsz)
+		box.SetSizer(bsizer)
+		return box
+
+	def BreakerIndBox(self):
+		box = wx.StaticBox(self, wx.ID_ANY, "Breaker Indicators")
+		topBorder, otherBorder = box.GetBordersForSizer()
+		bsizer = wx.BoxSizer(wx.VERTICAL)
+		bsizer.AddSpacer(topBorder)
+
+		hsz = wx.BoxSizer(wx.HORIZONTAL)
+
+		for name, bits in self.BreakerIndicators:
+			hs = BreakerIndicator(box, name, self.images)
+			self.widgetMap[tuple(bits[0])] = [hs, 0]
+
+			hsz.Add(hs)
+
+		bsizer.Add(hsz)
+		box.SetSizer(bsizer)
+		return box
+
+	def IndicatorBox(self, lbl=None):
+		box = wx.StaticBox(self, wx.ID_ANY, "Indicators" if lbl is None else lbl)
+		topBorder, otherBorder = box.GetBordersForSizer()
+		bsizer = wx.BoxSizer(wx.VERTICAL)
+		bsizer.AddSpacer(topBorder)
+
+		hsz = wx.BoxSizer(wx.HORIZONTAL)
+
+		for name, bits in self.Indicators:
+			hs = Indicator(box, name, self.images)
+			self.widgetMap[tuple(bits[0])] = [hs, 0]
+
+			hsz.Add(hs)
+
+		bsizer.Add(hsz)
+		box.SetSizer(bsizer)
+		return box
+
+	def SwitchLockBox(self):
+		box = wx.StaticBox(self, wx.ID_ANY, "Turnout Locks")
+		topBorder, otherBorder = box.GetBordersForSizer()
+		bsizer = wx.BoxSizer(wx.VERTICAL)
+		bsizer.AddSpacer(topBorder)
+
+		hsz = wx.BoxSizer(wx.HORIZONTAL)
+
+		for name, bits in self.SwitchLocks:
+			hs = SwitchLock(box, name, self.images)
+			self.widgetMap[tuple(bits[0])] = [hs, 0]
+
+			hsz.Add(hs)
+
+		bsizer.Add(hsz)
+		box.SetSizer(bsizer)
+		return box
+
+	def SwitchPositionBox(self):
+		box = wx.StaticBox(self, wx.ID_ANY, "Turnout Positions")
+		topBorder, otherBorder = box.GetBordersForSizer()
+		bsizer = wx.BoxSizer(wx.VERTICAL)
+		bsizer.AddSpacer(topBorder)
+
+		hsz = wx.BoxSizer(wx.HORIZONTAL)
+
+		for name in self.SwitchPositions.keys():
+			hs = SwitchPosition(box, self, name, self.images, self.SwitchPositions[name]["init"])
+			bits = self.SwitchPositions[name]["pos"]
+			for bx in range(len(bits)):
+				if bits[bx] is not None:
+					self.actionsMap[tuple(bits[bx])] = [hs, bx]
+
+			hsz.Add(hs)
+
+		bsizer.Add(hsz)
+		box.SetSizer(bsizer)
+		return box
+
+	def RouteSelectionBox(self):
+		box = wx.StaticBox(self, wx.ID_ANY, "Route Selection")
+		topBorder, otherBorder = box.GetBordersForSizer()
+		bsizer = wx.BoxSizer(wx.VERTICAL)
+		bsizer.AddSpacer(topBorder)
+
+		hsz = wx.BoxSizer(wx.HORIZONTAL)
+
+		for group, grpinfo in self.RouteGroups.items():
+			names = list(grpinfo.keys())
+			init = 0
+			for grp in grpinfo.values():
+				if grp.get("init") == 1:
+					break
+				init += 1
+			else:
+				init = 0
+
+			bits = []
+			for grp in grpinfo.values():
+				bits.append(grp["pos"])
+
+			rs = RouteSelection(box, self, group, names, bits, self.images, init)
+			hsz.Add(rs)
+
+			for name in grpinfo:
+				bits = grpinfo[name]["pos"]
+				self.actionsMap[tuple(bits)] = [rs, 0]
+
+		bsizer.Add(hsz)
+		box.SetSizer(bsizer)
+		return box
+
+	def BlockOccupancyBox(self):
+		box = wx.StaticBox(self, wx.ID_ANY, "Block Occupancy")
+		topBorder, otherBorder = box.GetBordersForSizer()
+		bsizer = wx.BoxSizer(wx.VERTICAL)
+		bsizer.AddSpacer(topBorder)
+
+		hsz = wx.BoxSizer(wx.HORIZONTAL)
+
+		for name in self.BlockOccupancies.keys():
+			hs = BlockOccupancy(box, self, name, self.images)
+
+			hsz.Add(hs)
+
+		bsizer.Add(hsz)
+		box.SetSizer(bsizer)
+		return box
+
+	def BreakerBox(self):
+		box = wx.StaticBox(self, wx.ID_ANY, "Breakers")
+		topBorder, otherBorder = box.GetBordersForSizer()
+		bsizer = wx.BoxSizer(wx.VERTICAL)
+		bsizer.AddSpacer(topBorder)
+
+		hsz = wx.BoxSizer(wx.HORIZONTAL)
+
+		for name in self.Breakers:
+			hs = Breaker(box, self, name, self.images)
+
+			hsz.Add(hs)
+
+		bsizer.Add(hsz)
+		box.SetSizer(bsizer)
+		return box
+
+	def SignalLeverBox(self):
+		box = wx.StaticBox(self, wx.ID_ANY, "Signal Levers")
+		topBorder, otherBorder = box.GetBordersForSizer()
+		bsizer = wx.BoxSizer(wx.VERTICAL)
+		bsizer.AddSpacer(topBorder)
+
+		hsz = wx.BoxSizer(wx.HORIZONTAL)
+		for slnm in self.SignalLevers.keys():
+			bits = self.SignalLevers[slnm]
+			disabled = []
+			for bx in range(len(bits)):
+				if bits[bx] is None:
+					disabled.append(bx)
+			sl = SignalLever(box, self, slnm, self.images, disabled)
+			hsz.Add(sl)
+
+		bsizer.Add(hsz)
+		box.SetSizer(bsizer)
+		return box
+
+	def ToggleBox(self, lbl=None):
+		box = wx.StaticBox(self, wx.ID_ANY, "Toggless" if lbl is None else lbl)
+		topBorder, otherBorder = box.GetBordersForSizer()
+		bsizer = wx.BoxSizer(wx.VERTICAL)
+		bsizer.AddSpacer(topBorder)
+
+		hsz = wx.BoxSizer(wx.HORIZONTAL)
+		for slnm in self.Toggles.keys():
+			sl = Toggle(box, self, slnm, self.images)
+			hsz.Add(sl)
+
+		bsizer.Add(hsz)
+		box.SetSizer(bsizer)
+		return box
+
+	def NewMessage(self):
+		pass
+
 	def UpdateBits(self, obytes, changedBits):
-		# print("update: %s   %s" % (str(obytes), str(changedBits)))
 		self.obytes = [b for b in obytes]
+		self.NewMessage()
 		for by, bi, val in changedBits:
+			print("Address %x bit %d:%d changed to %d" % (self.address, by, bi, val))
 			if (by, bi) in self.widgetMap:
-				# print("Byte %d bit %d value %d triggers" % (by, bi, val))
 				widget, bx = self.widgetMap[(by, bi)]
 				widget.UpdateBits(bx, val)
 		self.Layout()
@@ -74,19 +398,12 @@ class NodeDlg(wx.Dialog):
 		for by, bi, val in changedBits:
 			biv = (by, bi, val)
 			if biv in self.TriggeredActions:
-				print("Value %s triggers %s" % (str(biv), str(self.TriggeredActions[biv])))
 				self.parent.PerformTriggeredAction(self.TriggeredActions[biv])
 
 	def PerformAction(self, by, bi, val):
-		print("In dlg %s, performing action %d %d %d" % (self.name, by, bi, val))
-		print("Action Map: %s" % str(self.actionsMap))
 		if (by, bi) in self.actionsMap:
-			print("%d %d is in the map" % (by, bi))
-			print("Byte %d bit %d value %d triggers" % (by, bi, val))
 			widget, bx = self.actionsMap[(by, bi)]
 			widget.PerformAction(by, bi, bx, val)
-		else:
-			print("%d %d is NOT in the map" % (by, bi))
 
 	def OnSwitchPosition(self, event):
 		rb = event.GetEventObject()

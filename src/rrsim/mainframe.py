@@ -20,6 +20,14 @@ from rrsim.nodes.latham import Latham
 from rrsim.nodes.carlton import Carlton
 from rrsim.nodes.dell import Dell
 from rrsim.nodes.foss import Foss
+from rrsim.nodes.shore import Shore
+from rrsim.nodes.krulish import Krulish
+from rrsim.nodes.nassauw import NassauW
+from rrsim.nodes.nassaue import NassauE
+from rrsim.nodes.nassaunx import NassauNX
+from rrsim.nodes.bank import Bank
+from rrsim.nodes.cliveden import Cliveden
+from rrsim.nodes.greenmtn import GreenMountain
 
 (UpdateEvent, EVT_UPDATE) = wx.lib.newevent.NewEvent()
 
@@ -62,6 +70,14 @@ class RRSimFrame(wx.Frame):
 			[Carlton, "Carlton", CARLTON, 5, wx.Point(990, 430)],
 			[Dell, "Dell", DELL, 4, wx.Point(700, 600)],
 			[Foss, "Foss", FOSS, 3, wx.Point(300, 450)],
+			[Shore, "Shore", SHORE, 6, wx.Point(500, 210)],
+			[Krulish, "Krulish", KRULISH, 3, wx.Point(980, 620)],
+			[NassauW, "Nassau West", NASSAUW, 8, wx.Point(630, 490)],
+			[NassauE, "Nassau East", NASSAUE, 4, wx.Point(430, 410)],
+			[NassauNX, "Nassau Switch", NASSAUNX, 3, wx.Point(590, 390)],
+			[Bank, "Bank", BANK, 4, wx.Point(30, 130)],
+			[Cliveden, "Cliveden", CLIVEDEN, 4, wx.Point(940, 130)],
+			[GreenMountain, "Green Mountain", GREENMTN, 3, wx.Point(1030, 330)],
 		]
 
 		self.buttons = []
@@ -81,6 +97,9 @@ class RRSimFrame(wx.Frame):
 		for b in self.buttons:
 			b.Enable(flag)
 
+	def GetNodeDialog(self, addr):
+		return self.nodeMap.get(addr, None)
+
 	def BConnect(self, _):
 		p = self.cbPorts.GetValue()
 		logging.info("port set to %s" % p)
@@ -99,7 +118,6 @@ class RRSimFrame(wx.Frame):
 		try:
 			dlg = self.nodeMap[addr]
 		except KeyError:
-			print("Unknown address: %s" % addr)
 			return
 
 		dlg.Show()
@@ -110,7 +128,6 @@ class RRSimFrame(wx.Frame):
 		wx.QueueEvent(self, evt)
 
 	def PerformTriggeredAction(self, actions):
-		print("Mainframe: Perform triggered action: %s" % str(actions))
 		for addr, by, bi, val in actions:
 			try:
 				dlg = self.nodeMap[addr]
@@ -121,16 +138,13 @@ class RRSimFrame(wx.Frame):
 			dlg.PerformAction(by, bi, val)
 
 	def OnUpdateEvent(self, event):
-		print("UpdateBits: %s" % str(event.data))
 		try:
 			addr = event.data["updatebits"]["address"]
 		except (KeyError, IndexError):
 			addr = None
 		if addr is None:
-			print("unable to extract node address from message")
 			return
 		if addr not in self.nodeMap:
-			print("address %x not yet implemented" % addr)
 			return
 
 		node = self.nodeMap[addr]

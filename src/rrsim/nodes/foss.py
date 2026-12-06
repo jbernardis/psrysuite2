@@ -1,8 +1,6 @@
 import wx
 
 from rrsim.nodedlg import NodeDlg
-from rrsim.rrwidget import HighSignal, StopRelay,\
-	BlockOccupancy, Indicator
 
 
 class Foss(NodeDlg):
@@ -52,80 +50,19 @@ class Foss(NodeDlg):
 		vsz = wx.BoxSizer(wx.VERTICAL)
 		vsz.AddSpacer(5)
 
-		signals = {}
-
-		box = wx.StaticBox(self, wx.ID_ANY, "Signals")
-		topBorder, otherBorder = box.GetBordersForSizer()
-		bsizer = wx.BoxSizer(wx.VERTICAL)
-		bsizer.AddSpacer(topBorder)
-
-		for name, bits in self.HighSignals:
-			hs = HighSignal(box, name, self.images)
-			for bx in range(3):
-				self.widgetMap[tuple(bits[bx])] = [hs, bx]
-
-			signals[name] = hs
-
-		hsz = wx.BoxSizer(wx.HORIZONTAL)
-		for n in sorted(signals.keys()):
-			hsz.Add(signals[n])
-		bsizer.Add(hsz)
-		box.SetSizer(bsizer)
-
+		box = self.SignalBox()
 		vsz.Add(box)
 		vsz.AddSpacer(5)
 
-		box = wx.StaticBox(self, wx.ID_ANY, "Stop Relays")
-		topBorder, otherBorder = box.GetBordersForSizer()
-		bsizer = wx.BoxSizer(wx.VERTICAL)
-		bsizer.AddSpacer(topBorder)
-
-		hsz = wx.BoxSizer(wx.HORIZONTAL)
-
-		for name, bits in self.StopRelays:
-			hs = StopRelay(box, name, self.images)
-			self.widgetMap[tuple(bits[0])] = [hs, 0]
-
-			hsz.Add(hs)
-
-		bsizer.Add(hsz)
-		box.SetSizer(bsizer)
-
+		box = self.StopRelayBox()
 		vsz.Add(box)
 		vsz.AddSpacer(5)
 
-		box = wx.StaticBox(self, wx.ID_ANY, "Indicators")
-		topBorder, otherBorder = box.GetBordersForSizer()
-		bsizer = wx.BoxSizer(wx.VERTICAL)
-		bsizer.AddSpacer(topBorder)
-
-		hsz = wx.BoxSizer(wx.HORIZONTAL)
-		for name, bits in self.Indicators:
-			sl = Indicator(box, name, images)
-			self.widgetMap[tuple(bits[0])] = [sl, 0]
-			hsz.Add(sl)
-
-		bsizer.Add(hsz)
-		box.SetSizer(bsizer)
-
+		box = self.IndicatorBox()
 		vsz.Add(box)
 		vsz.AddSpacer(5)
 
-		box = wx.StaticBox(self, wx.ID_ANY, "Block Occupancy")
-		topBorder, otherBorder = box.GetBordersForSizer()
-		bsizer = wx.BoxSizer(wx.VERTICAL)
-		bsizer.AddSpacer(topBorder)
-
-		hsz = wx.BoxSizer(wx.HORIZONTAL)
-
-		for name in self.BlockOccupancies.keys():
-			hs = BlockOccupancy(box, self, name, self.images)
-
-			hsz.Add(hs)
-
-		bsizer.Add(hsz)
-		box.SetSizer(bsizer)
-
+		box = self.BlockOccupancyBox()
 		vsz.Add(box)
 		vsz.AddSpacer(5)
 
@@ -142,6 +79,3 @@ class Foss(NodeDlg):
 
 	def Initialize(self):
 		pass
-		# for swname in self.SwitchPositions.keys():
-		# 	init = self.SwitchPositions[swname]["init"]
-		# 	self.SendSwitchPositionValue(swname, init)

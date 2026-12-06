@@ -393,8 +393,6 @@ class SwitchControl(RRWidget):
 
 	def UpdateBits(self, bx, val):
 		self.bits[bx] = 1 if val != 0 else 0
-		print("YardSW %s update bits: %d %d" % (self.name, bx, val))
-		print("bits = %s" % str(self.bits))
 		self.ShowValue()
 
 	def ShowValue(self):
@@ -516,6 +514,7 @@ class StopRelay(RRWidget):
 		mtBitMap = wx.Bitmap(32, 32)
 
 		self.images = images
+		self.inverted = False
 
 		self.bits = [0]
 		self.name = name
@@ -541,15 +540,22 @@ class StopRelay(RRWidget):
 		self.bits[bx] = 1 if val != 0 else 0
 		self.ShowValue()
 
+	def SetInverted(self, flag=True):
+		if self.inverted == flag:
+			return
+
+		self.inverted = flag
+		self.ShowValue()
+
 	def ShowValue(self):
 		if self.bits == [1]:
-			bmp = self.images.loadBmp("stoprelays", "active")
+			bmp = self.images.loadBmp("stoprelays", "inactive" if self.inverted else "active")
 
 		elif self.bits == [0]:
-			bmp = self.images.loadBmp("stoprelays", "inactive")
+			bmp = self.images.loadBmp("stoprelays", "active" if self.inverted else "inactive")
 
 		else:
-			bmp = self.images.loadBmp("stoprelays", "inactive")
+			bmp = self.images.loadBmp("stoprelays", "active" if self.inverted else "inactive")
 			logging.debug("Don't know how to interpret stop relay bits %d for %s - using inactive", self.bits[0], self.name)
 
 		self.bmp.SetBitmap(bmp)
@@ -673,19 +679,15 @@ class RouteSelection(RRWidget):
 		self.Layout()
 
 	def PerformAction(self, by, bi, bx, val):
-		print("route selection PA")
 		if val == 0:
 			return
 
-		print("RtSelPA: %s %s" % (bx, val))
-		print("Is %s in %s" % ([by, bi], self.grpbits))
 		try:
 			ix = self.grpbits.index([by, bi])
 		except ValueError:
 			logging.debug("%s is not in %s" % ((by, bi), self.grpbits))
 			return
 
-		print("found index: %s" % ix)
 		self.rb.SetSelection(ix)
 
 		self.panel.SendRouteSelectionValue(self.groupname, ix)
