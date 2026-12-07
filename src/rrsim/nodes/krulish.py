@@ -1,8 +1,6 @@
 import wx
 
 from rrsim.nodedlg import NodeDlg
-from rrsim.rrwidget import SwitchPosition, HighSignal, DwarfSignal, OccupancyIndicator, StopRelay,\
-	BlockOccupancy, BreakerIndicator
 
 
 class Krulish(NodeDlg):

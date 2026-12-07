@@ -28,10 +28,18 @@ from rrsim.nodes.nassaunx import NassauNX
 from rrsim.nodes.bank import Bank
 from rrsim.nodes.cliveden import Cliveden
 from rrsim.nodes.greenmtn import GreenMountain
+from rrsim.nodes.sheffield import Sheffield
+from rrsim.nodes.cliff import Cliff
+from rrsim.nodes.hydejct import HydeJct
 
 (UpdateEvent, EVT_UPDATE) = wx.lib.newevent.NewEvent()
 
 BTNSZ = wx.Size(100, 40)
+
+
+class Settings:
+	def __init__(self):
+		self.PerformTriggeredActions = True
 
 
 class RRSimFrame(wx.Frame):
@@ -40,6 +48,9 @@ class RRSimFrame(wx.Frame):
 		self.SetTitle("PSRY Railroad Simulator")
 		self.Bind(wx.EVT_CLOSE, self.OnClose)
 		self.Bind(EVT_UPDATE, self.OnUpdateEvent)
+
+		self.settings = Settings()
+		self.connected = False
 
 		self.SetBackgroundColour(wx.Colour(171, 171, 171))
 
@@ -78,6 +89,9 @@ class RRSimFrame(wx.Frame):
 			[Bank, "Bank", BANK, 4, wx.Point(30, 130)],
 			[Cliveden, "Cliveden", CLIVEDEN, 4, wx.Point(940, 130)],
 			[GreenMountain, "Green Mountain", GREENMTN, 3, wx.Point(1030, 330)],
+			[Sheffield, "Sheffield", SHEFFIELD, 4, wx.Point(1130, 380)],
+			[Cliff, "Cliff", CLIFF, 8, wx.Point(1090, 150)],
+			[HydeJct, "Hyde Jct", HYDEJCT, 3, wx.Point(1080, 60)],
 		]
 
 		self.buttons = []
@@ -101,18 +115,28 @@ class RRSimFrame(wx.Frame):
 		return self.nodeMap.get(addr, None)
 
 	def BConnect(self, _):
-		p = self.cbPorts.GetValue()
-		logging.info("port set to %s" % p)
+		if not self.connected:
+			p = self.cbPorts.GetValue()
+			logging.info("port set to %s" % p)
 
-		if not self.rrBus.SetPort(p):
-			logging.error("Unable to open port %s" % p)
-			dlg = wx.MessageDialog(self, "Unable to open port %s" % p, "Error", wx.OK | wx.ICON_ERROR)
-			dlg.ShowModal()
-			dlg.Destroy()
+			if not self.rrBus.SetPort(p):
+				logging.error("Unable to open port %s" % p)
+				dlg = wx.MessageDialog(self, "Unable to open port %s" % p, "Error", wx.OK | wx.ICON_ERROR)
+				dlg.ShowModal()
+				dlg.Destroy()
+			else:
+				self.bConnect.SetLabel("Disconnect")
+				self.rrBus.start()
+				self.EnableButtons(True)
+				self.cbPorts.Enable(False)
+				self.connected = True
 		else:
-			self.bConnect.Enable(False)
-			self.rrBus.start()
-			self.EnableButtons(True)
+			self.bConnect.SetLabel("Connect")
+			self.rrBus.SetPort(None)
+			self.EnableButtons(False)
+			self.cbPorts.Enable(True)
+			self.DestroyDialogs()
+			self.connected = False
 
 	def OnBNode(self, evt, addr):
 		try:
@@ -128,6 +152,9 @@ class RRSimFrame(wx.Frame):
 		wx.QueueEvent(self, evt)
 
 	def PerformTriggeredAction(self, actions):
+		if not self.settings.PerformTriggeredActions:
+			return
+
 		for addr, by, bi, val in actions:
 			try:
 				dlg = self.nodeMap[addr]
@@ -153,13 +180,25 @@ class RRSimFrame(wx.Frame):
 		chg = event.data["updatebits"]["bits"]
 		node.UpdateBits(obytes, chg)
 
+	def HideDialogs(self):
+		for dlg in self.nodeMap.values():
+			try:
+				dlg.Hide()
+			except Exception as e:
+				logging.debug("Exception %s when trying to destroy Dialogs" % str(e))
+
+	def DestroyDialogs(self):
+		for dlg in self.nodeMap.values():
+			try:
+				dlg.Destroy()
+			except Exception as e:
+				logging.debug("Exception %s when trying to destroy Dialogs" % str(e))
+
 	def OnClose(self, _):
 		try:
 			self.rrBus.kill()
 		except Exception as e:
 			logging.debug("Exception %s when trying to kill bus IO thread" % str(e))
 
-		for dlg in self.nodeMap.values():
-			dlg.Destroy()
-
+		self.DestroyDialogs()
 		self.Destroy()

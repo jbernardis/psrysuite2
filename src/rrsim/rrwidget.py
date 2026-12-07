@@ -46,6 +46,7 @@ class HighSignal(RRWidget):
 		self.ShowValue()
 
 	def ShowValue(self):
+		print("Show High Signal %s value: %s" % (self.name, self.bits))
 		if self.bits == [0, 0, 0]:
 			bmp = self.images.loadBmp("signals", "redred")  # stop
 
@@ -752,6 +753,31 @@ class SignalLever(RRWidget):
 		rvright = None if not self.rbright.IsEnabled() else self.rbright.GetValue()
 		rvCallon = self.cbCallOn.IsChecked()
 		return self.name, [rvleft, rvCallon, rvright]
+
+
+class HandSwitchLever(RRWidget):
+	def __init__(self, parent, panel, name, images):
+		RRWidget.__init__(self, parent, name)
+		vsz = wx.BoxSizer(wx.VERTICAL)
+
+		self.images = images
+
+		self.bits = [0]
+		self.name = name
+		self.parent = parent
+		self.panel = panel
+
+		self.cb = wx.CheckBox(self.parent, wx.ID_ANY, name)
+		self.parent.Bind(wx.EVT_CHECKBOX, self.panel.OnHandSwitchLever, self.cb)
+
+		vsz.AddSpacer(10)
+		vsz.Add(self.cb)
+		vsz.AddSpacer(10)
+
+		self.AddSpacer(10)
+		self.Add(vsz)
+		self.AddSpacer(10)
+		self.Layout()
 
 
 class Toggle(RRWidget):

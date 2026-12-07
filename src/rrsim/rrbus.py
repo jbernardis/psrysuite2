@@ -276,12 +276,18 @@ class RailroadBus(threading.Thread):
 			self.nodeMap[addr] = NodeIO(addr, nm, nb, self.rrBus)
 
 	def SetPort(self, port):
-		self.rrBus = Bus(port)
-		if not self.rrBus.isOpen():
-			return False
+		if port is None:
+			# self.kill()
+			self.rrBus.close()
+			self.rrBus = None
 
-		for nd in self.nodeMap.values():
-			nd.SetBus(self.rrBus)
+		else:
+			self.rrBus = Bus(port)
+			if not self.rrBus.isOpen():
+				return False
+
+			for nd in self.nodeMap.values():
+				nd.SetBus(self.rrBus)
 
 		return True
 
@@ -339,10 +345,16 @@ class RailroadBus(threading.Thread):
 			if not self.forever:
 				break
 
+			if self.rrBus is None:
+				time.sleep(1)
+				continue
+
 			address = self.rrBus.recv(1)
 
 			if not self.forever:
 				break
+			if self.rrBus is None:
+				continue
 
 			if address is None:
 				logging.error("no address received")
@@ -358,11 +370,15 @@ class RailroadBus(threading.Thread):
 
 			if not self.forever:
 				break
+			if self.rrBus is None:
+				continue
 
 			rv = nd.Exchange()
 
 			if not self.forever:
 				break
+			if self.rrBus is None:
+				continue
 
 			if rv is not None:
 				cb, ob = rv

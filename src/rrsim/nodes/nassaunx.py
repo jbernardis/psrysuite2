@@ -111,31 +111,35 @@ class NassauNX(NodeDlg):
 		self.SetBackgroundColour(wx.Colour(196, 196, 196))
 		self.buttonsSeen = []
 
-		self.Buttons = [
-			["T12", [[0, 0]]],
-			["N60", [[0, 1]]],
-			["N11", [[0, 2]]],
-			["N21", [[0, 3]]],
-			["W10", [[0, 4]]],
-			["N32W", [[0, 5]]],
-			["N31W", [[0, 6]]],
-			["N12W", [[0, 7]]],
-			["N22W", [[1, 0]]],
-			["N41W", [[1, 1]]],
-			["N42W", [[1, 2]]],
-			["W20W", [[1, 3]]],
-			["W11", [[1, 4]]],
-			["N32E", [[1, 5]]],
-			["N31E", [[1, 6]]],
-			["N12E", [[1, 7]]],
-			["N22E", [[2, 0]]],
-			["N41E", [[2, 1]]],
-			["N42E", [[2, 2]]],
-			["W20E", [[2, 3]]],
-			["R10", [[2, 4]]],
-			["B10", [[2, 5]]],
-			["B20", [[2, 6]]],
-		]
+		self.Buttons = {
+			"Nassau West": [
+				["T12", [[0, 0]]],
+				["N60", [[0, 1]]],
+				["N11", [[0, 2]]],
+				["N21", [[0, 3]]],
+				["W10", [[0, 4]]],
+				["N32W", [[0, 5]]],
+				["N31W", [[0, 6]]],
+				["N12W", [[0, 7]]],
+				["N22W", [[1, 0]]],
+				["N41W", [[1, 1]]],
+				["N42W", [[1, 2]]],
+				["W20W", [[1, 3]]],
+			],
+			"Nassau East": [
+				["W11", [[1, 4]]],
+				["N32E", [[1, 5]]],
+				["N31E", [[1, 6]]],
+				["N12E", [[1, 7]]],
+				["N22E", [[2, 0]]],
+				["N41E", [[2, 1]]],
+				["N42E", [[2, 2]]],
+				["W20E", [[2, 3]]],
+				["R10", [[2, 4]]],
+				["B10", [[2, 5]]],
+				["B20", [[2, 6]]],
+			],
+		}
 
 		vsz = wx.BoxSizer(wx.VERTICAL)
 		vsz.AddSpacer(5)
@@ -145,13 +149,25 @@ class NassauNX(NodeDlg):
 		bsizer = wx.BoxSizer(wx.VERTICAL)
 		bsizer.AddSpacer(topBorder)
 
-		hsz = wx.BoxSizer(wx.HORIZONTAL)
+		hsz = wx.BoxSizer(wx.VERTICAL)
 
-		for name, bits in self.Buttons:
-			hs = MyButton(box, self, name, self.images)
-			self.widgetMap[tuple(bits[0])] = [hs, 0]
+		for grp, blist in self.Buttons.items():
 
-			hsz.Add(hs)
+			gbox = wx.StaticBox(box, wx.ID_ANY, grp)
+			gsz = wx.BoxSizer(wx.HORIZONTAL)
+			topBorder, otherBorder = gbox.GetBordersForSizer()
+			gbsizer = wx.BoxSizer(wx.VERTICAL)
+			gbsizer.AddSpacer(topBorder)
+
+			for name, bits in blist:
+				hs = Button(gbox, name, self.images)
+				self.widgetMap[tuple(bits[0])] = [hs, 0]
+
+				gsz.Add(hs)
+			gbsizer.Add(gsz)
+			gbox.SetSizer(gbsizer)
+
+			hsz.Add(gbox)
 
 		bsizer.Add(hsz)
 		box.SetSizer(bsizer)

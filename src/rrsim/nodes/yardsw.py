@@ -27,16 +27,20 @@ class YardSW(NodeDlg):
 			["YSw33", [[3, 0], [3, 1]]],
 		]
 
-		self.Buttons = [
-			["Y81 E", [[4, 0]]],
-			["Y82 E", [[4, 1]]],
-			["Y83 E", [[4, 2]]],
-			["Y84 E", [[4, 3]]],
-			["Y81 W", [[4, 4]]],
-			["Y82 W", [[4, 5]]],
-			["Y83 W", [[4, 6]]],
-			["Y83 W", [[4, 7]]],
-		]
+		self.Buttons = {
+			"Waterman East": [
+				["Y81 E", [[4, 0]]],
+				["Y82 E", [[4, 1]]],
+				["Y83 E", [[4, 2]]],
+				["Y84 E", [[4, 3]]],
+			],
+			"Waterman West": [
+				["Y81 W", [[4, 4]]],
+				["Y82 W", [[4, 5]]],
+				["Y83 W", [[4, 6]]],
+				["Y83 W", [[4, 7]]],
+			],
+		}
 
 		self.TriggeredActions = {
 			#  Sw1 and 3 in Cornell
@@ -94,42 +98,10 @@ class YardSW(NodeDlg):
 		vsz.AddSpacer(5)
 
 		box = self.SwitchControlBox()
-		# box = wx.StaticBox(self, wx.ID_ANY, "Turnout Controls")
-		# topBorder, otherBorder = box.GetBordersForSizer()
-		# bsizer = wx.BoxSizer(wx.VERTICAL)
-		# bsizer.AddSpacer(topBorder)
-		#
-		# hsz = wx.BoxSizer(wx.HORIZONTAL)
-		#
-		# for name, bits in self.SwitchControls:
-		# 	hs = SwitchControl(box, name, self.images)
-		# 	for bx in range(2):
-		# 		self.widgetMap[tuple(bits[bx])] = [hs, bx]
-		#
-		# 	hsz.Add(hs)
-		#
-		# bsizer.Add(hsz)
-		# box.SetSizer(bsizer)
-		#
 		vsz.Add(box)
 		vsz.AddSpacer(5)
 
-		box = wx.StaticBox(self, wx.ID_ANY, "Buttons")
-		topBorder, otherBorder = box.GetBordersForSizer()
-		bsizer = wx.BoxSizer(wx.VERTICAL)
-		bsizer.AddSpacer(topBorder)
-
-		hsz = wx.BoxSizer(wx.HORIZONTAL)
-
-		for name, bits in self.Buttons:
-			hs = Button(box, name, self.images)
-			self.widgetMap[tuple(bits[0])] = [hs, 0]
-
-			hsz.Add(hs)
-
-		bsizer.Add(hsz)
-		box.SetSizer(bsizer)
-
+		box = self.ButtonBox()
 		vsz.Add(box)
 		vsz.AddSpacer(5)
 

@@ -46,16 +46,16 @@ class GreenMountain(NodeDlg):
 
 		self.RouteGroups = {
 			"Green Mountain East": {
-				"C30E": {"pos": [0, 0], "init": 0},
-				"C10E": {"pos": [0, 1], "init": 1},
-				"G10E": {"pos": [0, 2], "init": 0},
 				"G12E": {"pos": [0, 3], "init": 0},
+				"G10E": {"pos": [0, 2], "init": 0},
+				"C10E": {"pos": [0, 1], "init": 1},
+				"C30E": {"pos": [0, 0], "init": 0},
 			},
 			"Green Mountain West": {
-				"C31W": {"pos": [0, 4], "init": 0},
-				"C30W": {"pos": [0, 5], "init": 0},
-				"C10W": {"pos": [0, 6], "init": 1},
 				"G21W": {"pos": [0, 7], "init": 0},
+				"C10W": {"pos": [0, 6], "init": 1},
+				"C30W": {"pos": [0, 5], "init": 0},
+				"C31W": {"pos": [0, 4], "init": 0},
 			},
 		}
 

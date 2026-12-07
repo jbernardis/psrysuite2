@@ -31,7 +31,7 @@ invertedStopRelays = ["H30"]
 
 from rrsim.rrwidget import HighSignal, SlowSignal, DwarfSignal, OccupancyIndicator, SwitchLock, SwitchControl, \
 	StopRelay, BreakerIndicator, Indicator, SwitchPosition, Breaker, BlockOccupancy, SignalIndicator, Toggle, \
-	SignalLever, RouteSelection
+	SignalLever, RouteSelection, Button, HandSwitchLever
 
 
 class NodeDlg(wx.Dialog):
@@ -57,15 +57,18 @@ class NodeDlg(wx.Dialog):
 		self.SwitchLocks = []
 		self.SwitchControls = []
 		self.HandSwitchLocks = []
+		self.HandSwitchIndicators = []
 		self.OccupancyIndicators = []
 		self.StopRelays = []
 		self.Indicators = []
+		self.Buttons = {}
 		self.SwitchPositions = {}
 		self.BlockOccupancies = {}
 		self.RouteGroups = {}
 		self.SignalLevers = {}
 		self.Breakers = {}
 		self.Toggles = {}
+		self.HandSwitchLevers = {}
 		self.TriggeredActions = {}
 
 		self.obytes = [b'\x00' for _ in range(self.nbytes)]
@@ -139,6 +142,40 @@ class NodeDlg(wx.Dialog):
 			self.widgetMap[tuple(bits[0])] = [hs, 0]
 
 			hsz.Add(hs)
+
+		bsizer.Add(hsz)
+		box.SetSizer(bsizer)
+		return box
+
+	def HandSwitchIndicatorBox(self, lbl=None):
+		box = wx.StaticBox(self, wx.ID_ANY, "Hand Switch Indicators" if lbl is None else lbl)
+		topBorder, otherBorder = box.GetBordersForSizer()
+		bsizer = wx.BoxSizer(wx.VERTICAL)
+		bsizer.AddSpacer(topBorder)
+
+		hsz = wx.BoxSizer(wx.HORIZONTAL)
+
+		for name, bits in self.HandSwitchIndicators:
+			hs = Indicator(box, name, self.images)
+			self.widgetMap[tuple(bits[0])] = [hs, 0]
+
+			hsz.Add(hs)
+
+		bsizer.Add(hsz)
+		box.SetSizer(bsizer)
+		return box
+
+	def HandSwitchLeverBox(self, lbl=None):
+		box = wx.StaticBox(self, wx.ID_ANY, "Hand Switch Levers" if lbl is None else lbl)
+		topBorder, otherBorder = box.GetBordersForSizer()
+		bsizer = wx.BoxSizer(wx.VERTICAL)
+		bsizer.AddSpacer(topBorder)
+
+		hsz = wx.BoxSizer(wx.HORIZONTAL)
+
+		for slnm in self.HandSwitchLevers.keys():
+			sl = HandSwitchLever(box, self, slnm, self.images)
+			hsz.Add(sl)
 
 		bsizer.Add(hsz)
 		box.SetSizer(bsizer)
@@ -329,6 +366,36 @@ class NodeDlg(wx.Dialog):
 		box.SetSizer(bsizer)
 		return box
 
+	def ButtonBox(self):
+		box = wx.StaticBox(self, wx.ID_ANY, "Buttons")
+		topBorder, otherBorder = box.GetBordersForSizer()
+		bsizer = wx.BoxSizer(wx.VERTICAL)
+		bsizer.AddSpacer(topBorder)
+
+		hsz = wx.BoxSizer(wx.VERTICAL)
+
+		for grp, blist in self.Buttons.items():
+
+			gbox = wx.StaticBox(box, wx.ID_ANY, grp)
+			gsz = wx.BoxSizer(wx.HORIZONTAL)
+			topBorder, otherBorder = gbox.GetBordersForSizer()
+			gbsizer = wx.BoxSizer(wx.VERTICAL)
+			gbsizer.AddSpacer(topBorder)
+
+			for name, bits in blist:
+				hs = Button(gbox, name, self.images)
+				self.widgetMap[tuple(bits[0])] = [hs, 0]
+
+				gsz.Add(hs)
+			gbsizer.Add(gsz)
+			gbox.SetSizer(gbsizer)
+
+			hsz.Add(gbox)
+
+		bsizer.Add(hsz)
+		box.SetSizer(bsizer)
+		return box
+
 	def BreakerBox(self):
 		box = wx.StaticBox(self, wx.ID_ANY, "Breakers")
 		topBorder, otherBorder = box.GetBordersForSizer()
@@ -388,9 +455,10 @@ class NodeDlg(wx.Dialog):
 		self.obytes = [b for b in obytes]
 		self.NewMessage()
 		for by, bi, val in changedBits:
-			print("Address %x bit %d:%d changed to %d" % (self.address, by, bi, val))
+			print("Changed input bits: %d %d = %d" % (by, bi, val))
 			if (by, bi) in self.widgetMap:
 				widget, bx = self.widgetMap[(by, bi)]
+				print("this points to widget %s: %s" % (str(widget), widget.name))
 				widget.UpdateBits(bx, val)
 		self.Layout()
 		self.Refresh()
@@ -450,8 +518,6 @@ class NodeDlg(wx.Dialog):
 		choice = event.GetInt()
 		self.SendRouteSelectionValue(name, choice)
 
-		#  "Y81 West": {"pos": [3, 7], "init": 1},
-
 	def SendRouteSelectionValue(self, name, choice):
 		lbytes = []
 		lbits = []
@@ -492,6 +558,16 @@ class NodeDlg(wx.Dialog):
 				lvalues.append(0)
 
 		self.rrbus.SetInputBits(self.address, lbytes, lbits, lvalues)
+
+	def OnHandSwitchLever(self, event):
+		cb = event.GetEventObject()
+		name = cb.GetLabel()
+		toggle = 1 if cb.IsChecked() else 0
+		self.SendHandSwitchLeverValue(name, toggle)
+
+	def SendHandSwitchLeverValue(self, name, value):
+		togpos = self.HandSwitchLevers[name][0]
+		self.rrbus.SetInputBits(self.address, [togpos[0]], [togpos[1]], [value])
 
 	def OnToggle(self, event):
 		cb = event.GetEventObject()
