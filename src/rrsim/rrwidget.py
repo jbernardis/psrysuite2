@@ -46,7 +46,6 @@ class HighSignal(RRWidget):
 		self.ShowValue()
 
 	def ShowValue(self):
-		print("Show High Signal %s value: %s" % (self.name, self.bits))
 		if self.bits == [0, 0, 0]:
 			bmp = self.images.loadBmp("signals", "redred")  # stop
 

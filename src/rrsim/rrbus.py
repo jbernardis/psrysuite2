@@ -241,6 +241,7 @@ class RailroadBus(threading.Thread):
 		self.forever = False
 		self.parent = parent
 		self.rrBus = None
+		self.connected = False
 		
 		logging.info("PSRY Suite - Railroad simulator starting")
 
@@ -280,12 +281,19 @@ class RailroadBus(threading.Thread):
 			# self.kill()
 			self.rrBus.close()
 			self.rrBus = None
+			self.connected = False
 
 		else:
 			self.rrBus = Bus(port)
+			logging.debug("Creating a new bus object with port as %s" % port)
 			if not self.rrBus.isOpen():
+				logging.debug("Open port failed")
+				self.rrBus = None
+				self.connected = False
 				return False
 
+			self.connected = True
+			logging.debug("successfully opened bus object with port %s" % port)
 			for nd in self.nodeMap.values():
 				nd.SetBus(self.rrBus)
 
@@ -299,7 +307,8 @@ class RailroadBus(threading.Thread):
 	def kill(self):
 		logging.debug("attempting to kill bus thread")
 		self.forever = False
-		self.rrBus.cancelRead()
+		self.rrBus.close()
+		self.connected = False
 
 	def isKilled(self):
 		return not self.forever
@@ -334,9 +343,9 @@ class RailroadBus(threading.Thread):
 		return True
 
 	def run(self):
-		if self.rrBus is None:
-			logging.info("Unable to connect - port not set")
-			return
+		# if self.rrBus is None:
+		# 	logging.info("Unable to connect - port not set")
+		# 	return
 
 		logging.info("railroad bus thread starting")
 		self.forever = True
@@ -345,7 +354,7 @@ class RailroadBus(threading.Thread):
 			if not self.forever:
 				break
 
-			if self.rrBus is None:
+			if not self.connected:
 				time.sleep(1)
 				continue
 
@@ -353,7 +362,7 @@ class RailroadBus(threading.Thread):
 
 			if not self.forever:
 				break
-			if self.rrBus is None:
+			if not self.connected:
 				continue
 
 			if address is None:

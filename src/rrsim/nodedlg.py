@@ -455,11 +455,10 @@ class NodeDlg(wx.Dialog):
 		self.obytes = [b for b in obytes]
 		self.NewMessage()
 		for by, bi, val in changedBits:
-			print("Changed input bits: %d %d = %d" % (by, bi, val))
 			if (by, bi) in self.widgetMap:
 				widget, bx = self.widgetMap[(by, bi)]
-				print("this points to widget %s: %s" % (str(widget), widget.name))
 				widget.UpdateBits(bx, val)
+
 		self.Layout()
 		self.Refresh()
 

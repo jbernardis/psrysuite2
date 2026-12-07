@@ -65,11 +65,16 @@ class RRSimFrame(wx.Frame):
 		ports = [port.device for port in p]
 
 		self.rrBus = RailroadBus(self)
+		self.rrBus.start()
 
 		self.bConnect = wx.Button(self.bkg, wx.ID_ANY, "Connect", pos=wx.Point(100, 600), size=BTNSZ)
 		self.Bind(wx.EVT_BUTTON, self.BConnect, self.bConnect)
 
 		self.cbPorts = wx.ComboBox(self.bkg, wx.ID_ANY, ports[0], choices=ports, pos=wx.Point(220, 610))
+
+		self.checkPerformTriggered = wx.CheckBox(self.bkg, wx.ID_ANY, "Perform Triggered Actions", pos=wx.Point(100, 660))
+		self.Bind(wx.EVT_CHECKBOX, self.OnPerformTrigger, self.checkPerformTriggered)
+		self.checkPerformTriggered.SetValue(self.settings.PerformTriggeredActions)
 
 		self.nodes = [
 			[Yard, "Yard", YARD, 6, wx.Point(100, 300)],
@@ -111,6 +116,11 @@ class RRSimFrame(wx.Frame):
 		for b in self.buttons:
 			b.Enable(flag)
 
+	def OnPerformTrigger(self, event):
+		print("entering On routine", flush=True)
+		self.settings.PerformTriggeredActions = self.checkPerformTriggered.IsChecked()
+		print("on perform trigger set to %s" % str(self.settings.PerformTriggeredActions))
+
 	def GetNodeDialog(self, addr):
 		return self.nodeMap.get(addr, None)
 
@@ -126,7 +136,6 @@ class RRSimFrame(wx.Frame):
 				dlg.Destroy()
 			else:
 				self.bConnect.SetLabel("Disconnect")
-				self.rrBus.start()
 				self.EnableButtons(True)
 				self.cbPorts.Enable(False)
 				self.connected = True
@@ -135,7 +144,7 @@ class RRSimFrame(wx.Frame):
 			self.rrBus.SetPort(None)
 			self.EnableButtons(False)
 			self.cbPorts.Enable(True)
-			self.DestroyDialogs()
+			self.HideDialogs()
 			self.connected = False
 
 	def OnBNode(self, evt, addr):

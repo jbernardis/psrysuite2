@@ -1,3 +1,3 @@
 version = {
-	"date": "29-oct-2026"
+	"date": "7-dec-2026"
 }

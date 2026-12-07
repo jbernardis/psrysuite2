@@ -78,11 +78,11 @@ class HydeJct(NodeDlg):
 		vsz.Add(box)
 		vsz.AddSpacer(5)
 
-		box = self.SwitchPositionBox()
+		box = self.SwitchControlBox()
 		vsz.Add(box)
 		vsz.AddSpacer(5)
 
-		box = self.SwitchControlBox()
+		box = self.SwitchPositionBox()
 		vsz.Add(box)
 		vsz.AddSpacer(5)
 
