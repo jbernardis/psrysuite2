@@ -56,7 +56,7 @@ class Cliff(NodeDlg):
 			["CSw23", [[6, 7]]],
 		]
 
-		self.HandSwitchLocks = [
+		self.HandSwitchReversedIndicators = [
 			["CSw21a", [[7, 0]]],
 			["CSw21b", [[7, 1]]],
 			["CSw19", [[7, 2]]],
@@ -149,7 +149,7 @@ class Cliff(NodeDlg):
 		vsz.Add(box)
 		vsz.AddSpacer(5)
 
-		box = self.HandSwitchLockBox()
+		box = self.HandSwitchRevIndBox()
 		vsz.Add(box)
 		vsz.AddSpacer(5)
 

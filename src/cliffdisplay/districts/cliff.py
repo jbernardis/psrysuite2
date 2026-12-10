@@ -39,6 +39,36 @@ class Cliff (District):
 			"CSw51", "CSw53", "CSw55", "CSw57", "CSw59", "CSw61", "CSw63", "CSw65", "CSw67", "CSw69",
 			"CSw71", "CSw73", "CSw75", "CSw77", "CSw79", "CSw81"])
 
+	def ButtonClick(self, btn):
+		controlOpt = self.frame.cliffControl
+		if controlOpt != 2:  # cliff local control or limited to bank/cliveden (handled in those districts)
+			btn.Press(refresh=False)
+			btn.Invalidate(refresh=True)
+			self.frame.ClearButtonAfter(2, btn)
+			if controlOpt == 0:
+				msg = "Cliff control is local"
+			else:
+				msg = "Dispatcher control is Bank/Cliveden only"
+			self.frame.PopupEvent(msg)
+			return
+
+		bname = btn.GetName()
+		for osBlkNm in ["COSGMW", "COSGME", "COSSHE", "COSSHW"]:
+			if bname in self.osButtons[osBlkNm]:
+				break
+		else:
+			osBlkNm = None
+
+		if osBlkNm:
+			osBlk = self.blocks[osBlkNm]
+			if osBlk.IsBusy():
+				self.ReportBlockBusy(osBlk.GetRouteDesignator())
+				return
+
+			btn.Press(refresh=True)
+			self.frame.ClearButtonAfter(2, btn)
+			self.frame.Request({"nxbutton": {"button": btn.GetName()}})
+
 	def DefineBlocks(self):
 		self.blocks = {}
 		self.osBlocks = {}

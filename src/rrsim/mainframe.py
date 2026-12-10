@@ -1,8 +1,10 @@
 import os
+import sys
 import wx
 import wx.lib.newevent
 
 import logging
+import getopt
 import serial.tools.list_ports
 
 from rrsim.rrbus import RailroadBus
@@ -31,6 +33,9 @@ from rrsim.nodes.greenmtn import GreenMountain
 from rrsim.nodes.sheffield import Sheffield
 from rrsim.nodes.cliff import Cliff
 from rrsim.nodes.hydejct import HydeJct
+from rrsim.nodes.hyde import Hyde
+from rrsim.nodes.parsonsjct import ParsonsJct
+from rrsim.nodes.portb import PortB
 
 (UpdateEvent, EVT_UPDATE) = wx.lib.newevent.NewEvent()
 
@@ -40,6 +45,27 @@ BTNSZ = wx.Size(100, 40)
 class Settings:
 	def __init__(self):
 		self.PerformTriggeredActions = True
+		self.AutoConnect = False
+		self.Port = None
+		"""
+		process the command line next and override the settings file with the options seen there
+		"""
+		try:
+			opts, _ = getopt.getopt(sys.argv[1:], "",
+			                        ["port=", "connect", "notriggers"])
+		except getopt.GetoptError:
+			print('Invalid command line arguments - ignoring')
+			return
+
+		for opt, val in opts:
+			if opt == "--connect":
+				self.AutoConnect = True
+
+			elif opt == "--notriggers":
+				self.PerformTriggeredActions = False
+
+			elif opt == "--port":
+				self.Port = val
 
 
 class RRSimFrame(wx.Frame):
@@ -97,6 +123,9 @@ class RRSimFrame(wx.Frame):
 			[Sheffield, "Sheffield", SHEFFIELD, 4, wx.Point(1130, 380)],
 			[Cliff, "Cliff", CLIFF, 8, wx.Point(1090, 150)],
 			[HydeJct, "Hyde Jct", HYDEJCT, 3, wx.Point(1080, 60)],
+			[Hyde, "Hyde", HYDE, 5, wx.Point(1230, 260)],
+			[ParsonsJct, "Parson's Jct", PARSONS, 4, wx.Point(720, 300)],
+			[PortB, "Port B", PORTB, 7, wx.Point(890, 340)],
 		]
 
 		self.buttons = []
@@ -112,26 +141,36 @@ class RRSimFrame(wx.Frame):
 
 		self.EnableButtons(False)
 
+		if self.settings.AutoConnect:
+			if self.settings.Port is None or self.settings.Port not in ports:
+				dlg = wx.MessageDialog(self, "Unable to open port %s" % self.settings.Port, "Error", wx.OK | wx.ICON_ERROR)
+				dlg.ShowModal()
+				dlg.Destroy()
+			else:
+				self.cbPorts.SetValue(self.settings.Port)
+				self.DoConnect(self.settings.Port)
+
 	def EnableButtons(self, flag=True):
 		for b in self.buttons:
 			b.Enable(flag)
 
 	def OnPerformTrigger(self, event):
-		print("entering On routine", flush=True)
 		self.settings.PerformTriggeredActions = self.checkPerformTriggered.IsChecked()
-		print("on perform trigger set to %s" % str(self.settings.PerformTriggeredActions))
 
 	def GetNodeDialog(self, addr):
 		return self.nodeMap.get(addr, None)
 
 	def BConnect(self, _):
-		if not self.connected:
-			p = self.cbPorts.GetValue()
-			logging.info("port set to %s" % p)
+		p = self.cbPorts.GetValue()
+		logging.info("port set to %s" % p)
+		self.DoConnect(p)
 
-			if not self.rrBus.SetPort(p):
-				logging.error("Unable to open port %s" % p)
-				dlg = wx.MessageDialog(self, "Unable to open port %s" % p, "Error", wx.OK | wx.ICON_ERROR)
+	def DoConnect(self, port):
+		if not self.connected:
+
+			if not self.rrBus.SetPort(port):
+				logging.error("Unable to open port %s" % port)
+				dlg = wx.MessageDialog(self, "Unable to open port %s" % port, "Error", wx.OK | wx.ICON_ERROR)
 				dlg.ShowModal()
 				dlg.Destroy()
 			else:
@@ -159,6 +198,9 @@ class RRSimFrame(wx.Frame):
 	def UpdateBits(self, cmd):  #  thread context
 		evt = UpdateEvent(data=cmd)
 		wx.QueueEvent(self, evt)
+
+	def PerformTriggeredActionCheck(self):
+		return self.settings.PerformTriggeredActions
 
 	def PerformTriggeredAction(self, actions):
 		if not self.settings.PerformTriggeredActions:

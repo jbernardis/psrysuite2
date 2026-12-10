@@ -1312,7 +1312,7 @@ class MainFrame(wx.Frame):
 		self.SetCursor(wx.Cursor(wx.CURSOR_WAIT))
 		self.waitCursor = 2
 
-		#logging.debug("%s click %s %d, %d %s" % ("right" if right else "left", screen, pos[0], pos[1], "shift" if shift else ""))
+		logging.debug("%s click %s %d, %d %s" % ("right" if right else "left", screen, pos[0], pos[1], "shift" if shift else ""))
 		try:
 			to = self.turnoutMap[(screen, pos)]
 		except KeyError:
@@ -1350,7 +1350,11 @@ class MainFrame(wx.Frame):
 			if right or shift:  # only process left clicks here
 				return
 			
+			logging.debug("Button pressed %s" % btn.GetName())
+			print("Button pressed %s" % btn.GetName())
 			if self.IsDispatcherOrSatellite():
+				dist = btn.GetDistrict()
+				logging.debug("district = %s" % str(dist))
 				btn.GetDistrict().ButtonClick(btn)
 			return
 
@@ -2387,7 +2391,7 @@ class MainFrame(wx.Frame):
 			n = datetime.now()
 			ts = "%02d:%02d:%02d " % (n.hour, n.minute, n.second)
 			self.events.Append(message)
-			self.eventsList.append(ts + message)
+			self.eventsList.append(ts + str(message))
 
 			if self.dlgEvents is not None:
 				self.dlgEvents.AddItem(ts + message)
@@ -2410,7 +2414,11 @@ class MainFrame(wx.Frame):
 			n = datetime.now()
 			ts = "%02d:%02d:%02d " % (n.hour, n.minute, n.second)
 			self.advice.Append(message)
-			self.adviceList.append(ts + message)
+			try:
+				s = ts + message
+			except TypeError:
+				logging.error("Type error trying to concatenate (%s) to (%s)" % (ts, str(message)))
+			self.adviceList.append(ts + str(message))
 			if self.dlgAdvice is not None:
 				self.dlgAdvice.AddItem(ts + message)
 		
@@ -2436,10 +2444,6 @@ class MainFrame(wx.Frame):
 		else:
 			dlg.Destroy()
 			return
-
-		self.PopupAdvice("Returned PL list")
-		for p in newPl:
-			self.PopupAdvice("%s" % str(p))
 
 		self.preLoaded = [pl for pl in newPl]
 		self.rrServer.Post("PRELOAD", "live", self.preLoaded)
@@ -2577,13 +2581,17 @@ class MainFrame(wx.Frame):
 			self.bActiveTrains.Enable(True)
 			self.bCheckTrains.Enable(True)
 			if self.IsDispatcherOrSatellite():
-				self.bLostTrains.Enable(True)
-				self.bTakeSnapshot.Enable(True)
-				self.bTakeLocal.Enable(True)
-				self.bRestoreLocal.Enable(True)
-				self.bChooseSnapshot.Enable(True)
-				self.bLatestSnapshot.Enable(True)
-				self.bPreloaded.Enable(True)
+				try:
+					self.bLostTrains.Enable(True)
+					self.bTakeSnapshot.Enable(True)
+					self.bTakeLocal.Enable(True)
+					self.bRestoreLocal.Enable(True)
+					self.bChooseSnapshot.Enable(True)
+					self.bLatestSnapshot.Enable(True)
+					self.bPreloaded.Enable(True)
+				except AttributeError:
+					pass
+
 				if self.IsDispatcher():
 					self.bAutoRouter.Enable(True)
 					self.bC13AR.Enable(True)
@@ -3072,7 +3080,10 @@ class MainFrame(wx.Frame):
 			self.DoCmdSet1Route(osName, rtName)
 
 	def DoCmdSet1Route(self, osName, rtName):
-		osBlk = self.blocks[osName]
+		try:
+			osBlk = self.blocks[osName]
+		except KeyError:
+			return
 		rte = None if rtName is None else self.routes[rtName]
 
 		osBlk.SetRoute(rte)
@@ -4168,17 +4179,14 @@ class MainFrame(wx.Frame):
 		self.sessionid = int(parms)
 		if self.IsDispatcher():
 			self.locale = "Dispatcher"
-		elif self.IsSatellite():
-			self.locale = "TrainMaster"
 		else:
 			self.locale = self.settings.display.locale
 
 		function = "DISPATCH" if self.IsDispatcher() else "SATELLITE" if self.IsSatellite() else "DISPLAY"
-		locale = self.locale if function == "DISPLAY" else None
 		logging.info("connected to railroad server with session ID %s" % self.sessionid)
 		msg = {"identify": {"SID": self.sessionid, "function": function}}
-		if locale is not None:
-			msg["identify"]["locale"] = locale
+		if self.locale is not None:
+			msg["identify"]["locale"] = self.locale
 		self.Request(msg)
 		self.DoRefresh(True)
 		self.ShowTitle()

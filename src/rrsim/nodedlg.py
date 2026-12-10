@@ -58,6 +58,7 @@ class NodeDlg(wx.Dialog):
 		self.SwitchControls = []
 		self.HandSwitchLocks = []
 		self.HandSwitchIndicators = []
+		self.HandSwitchReversedIndicators = []
 		self.OccupancyIndicators = []
 		self.StopRelays = []
 		self.Indicators = []
@@ -75,6 +76,7 @@ class NodeDlg(wx.Dialog):
 
 		self.widgetMap = {}
 		self.actionsMap = {}
+		self.GroupWidgetMap = {}
 
 	def SignalBox(self):
 		box = wx.StaticBox(self, wx.ID_ANY, "Signals")
@@ -139,6 +141,24 @@ class NodeDlg(wx.Dialog):
 
 		for name, bits in self.HandSwitchLocks:
 			hs = SwitchLock(box, name, self.images)
+			self.widgetMap[tuple(bits[0])] = [hs, 0]
+
+			hsz.Add(hs)
+
+		bsizer.Add(hsz)
+		box.SetSizer(bsizer)
+		return box
+
+	def HandSwitchRevIndBox(self):
+		box = wx.StaticBox(self, wx.ID_ANY, "Hand Switch Reversed Indicator")
+		topBorder, otherBorder = box.GetBordersForSizer()
+		bsizer = wx.BoxSizer(wx.VERTICAL)
+		bsizer.AddSpacer(topBorder)
+
+		hsz = wx.BoxSizer(wx.HORIZONTAL)
+
+		for name, bits in self.HandSwitchReversedIndicators:
+			hs = Indicator(box, name, self.images)
 			self.widgetMap[tuple(bits[0])] = [hs, 0]
 
 			hsz.Add(hs)
@@ -340,6 +360,8 @@ class NodeDlg(wx.Dialog):
 
 			rs = RouteSelection(box, self, group, names, bits, self.images, init)
 			hsz.Add(rs)
+
+			self.GroupWidgetMap[group] = rs
 
 			for name in grpinfo:
 				bits = grpinfo[name]["pos"]

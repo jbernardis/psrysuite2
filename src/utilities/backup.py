@@ -28,7 +28,14 @@ def saveData(parent, settings):
 
 	dname = os.path.split(zf)[0]
 	if not os.path.exists(dname):
-		os.makedirs(dname)
+		try:
+			os.makedirs(dname)
+		except Exception as e:
+			dlg = wx.MessageDialog(parent, "Error trying to create backup file - check backup directory",
+					'IO Error', wx.OK | wx.ICON_ERROR)
+			dlg.ShowModal()
+			dlg.Destroy()
+			return
 
 	dirs = {
 		root: os.path.join(os.getcwd(), "data"),

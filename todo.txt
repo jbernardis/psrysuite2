@@ -1,4 +1,4 @@
-
+preloaded modify screen does not pre-populate the loco number
 
 If I split a train with problem dialog box, and then rename the surviving train, it goes ahead and renames the split train as well - still trying to reproduce
 

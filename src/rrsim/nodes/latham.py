@@ -44,11 +44,11 @@ class Latham(NodeDlg):
 		]
 
 		self.SwitchPositions = {
-			"Lsw1": {"pos": [[0, 0], [0, 1]], "init": 0},
-			"Lsw3": {"pos": [[0, 2], [0, 3]], "init": 0},
-			"Lsw5": {"pos": [[0, 4], [0, 5]], "init": 0},
-			"Lsw7": {"pos": [[0, 6], [0, 7]], "init": 0},
-			"Lsw9": {"pos": [[1, 0], [1, 1]], "init": 0},
+			"LSw1": {"pos": [[0, 0], [0, 1]], "init": 0},
+			"LSw3": {"pos": [[0, 2], [0, 3]], "init": 0},
+			"LSw5": {"pos": [[0, 4], [0, 5]], "init": 0},
+			"LSw7": {"pos": [[0, 6], [0, 7]], "init": 0},
+			"LSw9": {"pos": [[1, 0], [1, 1]], "init": 0},
 		}
 
 		self.BlockOccupancies = {

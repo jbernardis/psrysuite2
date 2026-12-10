@@ -1,6 +1,12 @@
 import os
 import wx
 import logging
+import sys
+
+cmdFolder = os.getcwd()
+if cmdFolder not in sys.path:
+	sys.path.insert(0, cmdFolder)
+
 from mainframe import RRSimFrame
 
 loglevel = logging.DEBUG

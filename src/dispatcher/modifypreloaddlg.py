@@ -9,6 +9,8 @@ class ModifyPreloadDlg(wx.Dialog):
 		self.loco = "" if trinfo["loco"] is None else trinfo["loco"]
 		self.notes = "" if trinfo["notes"] is None else trinfo["notes"]
 
+		self.chosenLoco = self.loco
+
 		wx.Dialog.__init__(self, self.parent, style=wx.DEFAULT_FRAME_STYLE)
 		self.modified = False
 		
@@ -18,15 +20,17 @@ class ModifyPreloadDlg(wx.Dialog):
 		self.title = "Modify Preloaded Train %s" % self.trid
 		self.Bind(wx.EVT_CLOSE, self.OnClose)
 
-		self.bOK = wx.Button(self, wx.ID_ANY, "OK", size=(80, 50))
+		self.bOK = wx.Button(self, wx.ID_ANY, "OK", size=wx.Size(80, 50))
 		self.Bind(wx.EVT_BUTTON, self.OnBOK, self.bOK)
-		self.bCancel = wx.Button(self, wx.ID_ANY, "Cancel", size=(80, 50))
+		self.bCancel = wx.Button(self, wx.ID_ANY, "Cancel", size=wx.Size(80, 50))
 		self.Bind(wx.EVT_BUTTON, self.OnBCancel, self.bCancel)
 
-		self.chLoco = wx.Choice(self, wx.ID_ANY, choices=locos)
+		self.chLoco = wx.ComboBox(self, wx.ID_ANY, self.loco,
+					choices=locos,
+					style=wx.CB_DROPDOWN | wx.TE_PROCESS_ENTER, size=wx.Size(160, -1))
 		self.chLoco.SetFont(textFont)
-		self.chLoco.SetSelection(0)
-		self.Bind(wx.EVT_CHOICE, self.OnLocoChoice, self.chLoco)
+		self.Bind(wx.EVT_COMBOBOX, self.OnLocoChoice, self.chLoco)
+		self.Bind(wx.EVT_TEXT, self.OnLocoText, self.chLoco)
 
 		self.teNotes = wx.TextCtrl(self, wx.ID_ANY, self.notes)
 		self.teNotes.SetFont(textFont)
@@ -88,8 +92,19 @@ class ModifyPreloadDlg(wx.Dialog):
 	def OnChange(self, _):
 		self.SetModified()
 
-	def OnLocoChoice(self, _):
+	def OnLocoChoice(self, evt):
+		self.chosenLoco = evt.GetString()
 		self.SetModified()
+
+	def OnLocoText(self, evt):
+		lid = evt.GetString()
+		pos = self.chLoco.GetInsertionPoint()
+		self.chLoco.ChangeValue(lid)
+		self.chLoco.SetInsertionPoint(pos)
+
+		self.chosenLoco = lid
+		self.SetModified()
+		evt.Skip()
 
 	def OnTextChange(self, evt):
 		self.SetModified()
@@ -105,7 +120,7 @@ class ModifyPreloadDlg(wx.Dialog):
 		self.ShowTitle()
 				
 	def GetResults(self):
-		loco = self.chLoco.GetStringSelection()
+		loco = self.chosenLoco  # self.chLoco.GetStringSelection()
 
 		notes = self.teNotes.GetValue()
 		if notes.strip() == "":

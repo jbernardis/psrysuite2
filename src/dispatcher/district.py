@@ -105,6 +105,8 @@ class District:
 	#  in most cases, this does not actually make any changed to the display, but instead sends
 	#  requests to the dispatch server
 	def ButtonClick(self, btn):
+		print("Default button click")
+		logging.debug("default button click")
 		pass
 
 	def DoEntryExitButtons(self, btn, groupName, sendButtons=False, interval=0):

@@ -285,6 +285,7 @@ class Indicator(RRWidget):
 
 		self.bmp = wx.StaticBitmap(self.parent, wx.ID_ANY, size=wx.Size(32, 32), bitmap=mtBitMap)
 		self.stName = wx.StaticText(self.parent, wx.ID_ANY, self.name)
+		self.showGreen = self.name.startswith("!")
 
 		vsz.AddSpacer(10)
 		vsz.Add(self.bmp, 0, wx.ALIGN_CENTER_HORIZONTAL)
@@ -305,7 +306,7 @@ class Indicator(RRWidget):
 
 	def ShowValue(self):
 		if self.bits == [1]:
-			bmp = self.images.loadBmp("indicators", "on")
+			bmp = self.images.loadBmp("indicators", "ongreen" if self.showGreen else "onred")
 
 		elif self.bits == [0]:
 			bmp = self.images.loadBmp("indicators", "off")
@@ -372,6 +373,7 @@ class SwitchControl(RRWidget):
 		self.images = images
 
 		self.bits = [0, 0]
+		self.position = 'N'  # Normal to begin
 		self.name = name
 		self.parent = parent
 
@@ -393,7 +395,12 @@ class SwitchControl(RRWidget):
 
 	def UpdateBits(self, bx, val):
 		self.bits[bx] = 1 if val != 0 else 0
+		self.bits[1-bx] = 0
+
 		self.ShowValue()
+
+	def GetPosition(self):
+		return self.position
 
 	def ShowValue(self):
 		if self.bits == [0, 0]:
@@ -401,9 +408,11 @@ class SwitchControl(RRWidget):
 
 		elif self.bits == [0, 1]:
 			bmp = self.images.loadBmp("switchcontrols", "reverse")
+			self.position = 'R'
 
 		elif self.bits == [1, 0]:
 			bmp = self.images.loadBmp("switchcontrols", "normal")
+			self.position = 'N'
 
 		elif self.bits == [1, 1]:
 			bmp = self.images.loadBmp("switchcontrols", "neutral")
@@ -691,6 +700,9 @@ class RouteSelection(RRWidget):
 		self.rb.SetSelection(ix)
 
 		self.panel.SendRouteSelectionValue(self.groupname, ix)
+
+	def SetSelection(self, index):
+		self.rb.SetSelection(index)
 
 
 class SignalLever(RRWidget):

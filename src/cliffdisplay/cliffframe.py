@@ -2,6 +2,8 @@ import wx
 import wx.lib.newevent
 from wx.lib.gizmos.ledctrl import LEDNumberCtrl
 
+import logging
+
 import os
 from version import version
 
@@ -154,7 +156,7 @@ class CliffFrame(MainFrame):
 		self.diagramWidth = 1904
 
 		dp = TrackDiagram(self, [self.diagrams[cliff]], self.settings, ht)
-		dp.SetPosition((8, 120))
+		dp.SetPosition(wx.Point(8, 120))
 		_, diagramh = dp.GetSize()
 		self.panels = {self.diagrams[cliff].screen: dp}
 		totalw = self.diagramWidth
@@ -169,34 +171,34 @@ class CliffFrame(MainFrame):
 		self.currentScreen = None
 		self.PlaceWidgets()
 
-		self.bSubscribe = wx.Button(self, wx.ID_ANY, "Connect", pos=(int(totalw / 2 - 185), 80), size=BTNDIM)
+		self.bSubscribe = wx.Button(self, wx.ID_ANY, "Connect", pos=wx.Point(int(totalw / 2 - 185), 80), size=BTNDIM)
 		self.Bind(wx.EVT_BUTTON, self.OnSubscribe, self.bSubscribe)
 		self.bSubscribe.SetToolTip("Connect to/Disconnect from the Railroad server")
 
-		self.bRefresh = wx.Button(self, wx.ID_ANY, "Refresh", pos=(self.centerOffset + 50, 15), size=BTNDIM)
+		self.bRefresh = wx.Button(self, wx.ID_ANY, "Refresh", pos=wx.Point(self.centerOffset + 50, 15), size=BTNDIM)
 		self.Bind(wx.EVT_BUTTON, self.OnRefresh, self.bRefresh)
 		self.bRefresh.SetToolTip("Refresh all railroad information from the railroad server")
 		self.bRefresh.Enable(False)
 
-		self.bThrottle = wx.Button(self, wx.ID_ANY, "Throttle", pos=(self.centerOffset + 150, 15), size=BTNDIM)
+		self.bThrottle = wx.Button(self, wx.ID_ANY, "Throttle", pos=wx.Point(self.centerOffset + 150, 15), size=BTNDIM)
 		self.Bind(wx.EVT_BUTTON, self.OnThrottle, self.bThrottle)
 		self.bThrottle.SetToolTip("Open up a new throttle window - multiple allowed")
 
-		self.bEditTrains = wx.Button(self, wx.ID_ANY, "Edit Data", pos=(self.centerOffset + 150, 45), size=BTNDIM)
+		self.bEditTrains = wx.Button(self, wx.ID_ANY, "Edit Data", pos=wx.Point(self.centerOffset + 150, 45), size=BTNDIM)
 		self.Bind(wx.EVT_BUTTON, self.OnEditTrains, self.bEditTrains)
 		self.bEditTrains.SetToolTip("Open up the train editor window")
 
-		self.bCheckTrains = wx.Button(self, wx.ID_ANY, "Check Trains", pos=(self.centerOffset + 250, 15), size=BTNDIM)
+		self.bCheckTrains = wx.Button(self, wx.ID_ANY, "Check Trains", pos=wx.Point(self.centerOffset + 250, 15), size=BTNDIM)
 		self.Bind(wx.EVT_BUTTON, self.OnBCheckTrains, self.bCheckTrains)
 		self.bCheckTrains.SetToolTip("Check trains for continuity and for locomotive number uniqueness")
 		self.bCheckTrains.Enable(False)
 
-		self.bActiveTrains = wx.Button(self, wx.ID_ANY, "Active Trains", pos=(self.centerOffset + 250, 45), size=BTNDIM)
+		self.bActiveTrains = wx.Button(self, wx.ID_ANY, "Active Trains", pos=wx.Point(self.centerOffset + 250, 45), size=BTNDIM)
 		self.Bind(wx.EVT_BUTTON, self.OnBActiveTrains, self.bActiveTrains)
 		self.bActiveTrains.SetToolTip("Show the active train window")
 		self.bActiveTrains.Enable(False)
 
-		self.bLostTrains = wx.Button(self, wx.ID_ANY, "Lost Trains", pos=(self.centerOffset + 250, 75), size=BTNDIM)
+		self.bLostTrains = wx.Button(self, wx.ID_ANY, "Lost Trains", pos=wx.Point(self.centerOffset + 250, 75), size=BTNDIM)
 		self.Bind(wx.EVT_BUTTON, self.OnBLostTrains, self.bLostTrains)
 		self.bLostTrains.SetToolTip("Recover lost trains")
 		self.bLostTrains.Enable(False)
@@ -205,14 +207,14 @@ class CliffFrame(MainFrame):
 			self.bEditTrains.Hide()
 			self.bLostTrains.Hide()
 
-		self.scrn = wx.TextCtrl(self, wx.ID_ANY, "", size=(80, -1), pos=(self.centerOffset + 1610, 25),
+		self.scrn = wx.TextCtrl(self, wx.ID_ANY, "", size=wx.Size(80, -1), pos=wx.Point(self.centerOffset + 1610, 25),
 								style=wx.TE_READONLY)
-		self.xpos = wx.TextCtrl(self, wx.ID_ANY, "", size=(60, -1), pos=(self.centerOffset + 1710, 25),
+		self.xpos = wx.TextCtrl(self, wx.ID_ANY, "", size=wx.Size(60, -1), pos=wx.Point(self.centerOffset + 1710, 25),
 								style=wx.TE_READONLY)
-		self.ypos = wx.TextCtrl(self, wx.ID_ANY, "", size=(60, -1), pos=(self.centerOffset + 1790, 25),
+		self.ypos = wx.TextCtrl(self, wx.ID_ANY, "", size=wx.Size(60, -1), pos=wx.Point(self.centerOffset + 1790, 25),
 								style=wx.TE_READONLY)
 
-		self.bResetScreen = wx.Button(self, wx.ID_ANY, "Reset Screen", pos=(int(totalw / 2 + 100), 80), size=BTNDIM)
+		self.bResetScreen = wx.Button(self, wx.ID_ANY, "Reset Screen", pos=wx.Point(int(totalw / 2 + 100), 80), size=BTNDIM)
 		self.Bind(wx.EVT_BUTTON, self.OnResetScreen, self.bResetScreen)
 		self.bResetScreen.SetToolTip("Move the screen back to its home location")
 
@@ -222,10 +224,10 @@ class CliffFrame(MainFrame):
 		self.timeDisplay = LEDNumberCtrl(self, wx.ID_ANY, pos=(self.centerOffset + 480, 10), size=(150, 50))
 		self.timeDisplay.SetBackgroundColour(wx.Colour(0, 0, 0))
 
-		self.bEvents = wx.Button(self, wx.ID_ANY, "Events Log", pos=(self.centerOffset + 1400, 25), size=BTNDIM)
+		self.bEvents = wx.Button(self, wx.ID_ANY, "Events Log", pos=wx.Point(self.centerOffset + 1400, 25), size=BTNDIM)
 		self.Bind(wx.EVT_BUTTON, self.OnBEventsLog, self.bEvents)
 
-		self.bAdvice = wx.Button(self, wx.ID_ANY, "Advice Log", pos=(self.centerOffset + 1400, 65), size=BTNDIM)
+		self.bAdvice = wx.Button(self, wx.ID_ANY, "Advice Log", pos=wx.Point(self.centerOffset + 1400, 65), size=BTNDIM)
 		self.Bind(wx.EVT_BUTTON, self.OnBAdviceLog, self.bAdvice)
 
 		self.totalw = totalw
