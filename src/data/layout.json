@@ -10065,67 +10065,67 @@
       "east": false
     },
     "PA12R": {
-      "aspecttype": 50,
+      "aspecttype": 53,
       "east": true
     },
     "PA12LA": {
-      "aspecttype": 50,
+      "aspecttype": 53,
       "east": false
     },
     "PA12LB": {
-      "aspecttype": 50,
+      "aspecttype": 53,
       "east": false
     },
     "PA12LC": {
-      "aspecttype": 50,
+      "aspecttype": 53,
       "east": false
     },
     "PA10RA": {
-      "aspecttype": 50,
+      "aspecttype": 53,
       "east": true
     },
     "PA10RB": {
-      "aspecttype": 50,
+      "aspecttype": 53,
       "east": true
     },
     "PA10L": {
-      "aspecttype": 50,
+      "aspecttype": 53,
       "east": false
     },
     "PA8R": {
-      "aspecttype": 50,
+      "aspecttype": 53,
       "east": true
     },
     "PA8L": {
-      "aspecttype": 50,
+      "aspecttype": 53,
       "east": false
     },
     "PA6R": {
-      "aspecttype": 50,
+      "aspecttype": 53,
       "east": true
     },
     "PA6LA": {
-      "aspecttype": 50,
+      "aspecttype": 53,
       "east": false
     },
     "PA6LB": {
-      "aspecttype": 50,
+      "aspecttype": 53,
       "east": false
     },
     "PA6LC": {
-      "aspecttype": 50,
+      "aspecttype": 53,
       "east": false
     },
     "PA4RA": {
-      "aspecttype": 50,
+      "aspecttype": 53,
       "east": true
     },
     "PA4RB": {
-      "aspecttype": 50,
+      "aspecttype": 53,
       "east": true
     },
     "PA4L": {
-      "aspecttype": 50,
+      "aspecttype": 53,
       "east": false
     },
     "PA32RA": {
@@ -10137,19 +10137,19 @@
       "east": true
     },
     "PA32L": {
-      "aspecttype": 50,
+      "aspecttype": 53,
       "east": false
     },
     "PA34RA": {
-      "aspecttype": 50,
+      "aspecttype": 53,
       "east": true
     },
     "PA34RB": {
-      "aspecttype": 50,
+      "aspecttype": 53,
       "east": true
     },
     "PA34RC": {
-      "aspecttype": 50,
+      "aspecttype": 53,
       "east": true
     },
     "PA34RD": {

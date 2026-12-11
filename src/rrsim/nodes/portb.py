@@ -109,6 +109,10 @@ class PortB(NodeDlg):
 			"PBSw15":  [[5, 2]],
 		}
 
+		self.Toggles = {
+			"PB Release": [[5, 3]],
+		}
+
 		vsz = wx.BoxSizer(wx.VERTICAL)
 		vsz.AddSpacer(5)
 
@@ -169,6 +173,10 @@ class PortB(NodeDlg):
 		vsz.AddSpacer(5)
 
 		box = self.HandSwitchLeverBox()
+		vsz.Add(box)
+		vsz.AddSpacer(5)
+
+		box = self.ToggleBox()
 		vsz.Add(box)
 		vsz.AddSpacer(5)
 

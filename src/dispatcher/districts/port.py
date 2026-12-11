@@ -9,7 +9,7 @@ from dispatcher.signal import Signal
 from dispatcher.handswitch import HandSwitch
 from dispatcher.button import Button
 
-from dispatcher.constants import LaKr, EMPTY, RESTRICTING, SLOW, MAIN, DIVERGING, RegAspects
+from dispatcher.constants import LaKr, EMPTY, RESTRICTING, SLOW, MAIN, DIVERGING, RegAspects, SloAspects
 
 
 class Port (District):
@@ -1098,34 +1098,34 @@ class Port (District):
 		self.osProxies = {}
 		
 		sigList = [
-			["PA12R",  RegAspects, True,    "right",     (98, 21)],
-			["PA12LA", RegAspects, False,   "left",      (107, 17)],
-			["PA12LB", RegAspects, False,   "left",      (107, 19)],
-			["PA12LC", RegAspects, False,   "left",      (106, 21)],
+			["PA12R",  SloAspects, True,    "right",     (98, 21)],
+			["PA12LA", SloAspects, False,   "left",      (107, 17)],
+			["PA12LB", SloAspects, False,   "left",      (107, 19)],
+			["PA12LC", SloAspects, False,   "left",      (106, 21)],
 
-			["PA10RA", RegAspects, True,    "right",     (100, 23)],
-			["PA10RB", RegAspects, True,    "right",     (102, 25)],
-			["PA10L",  RegAspects, False,   "left",      (110, 23)],
+			["PA10RA", SloAspects, True,    "right",     (100, 23)],
+			["PA10RB", SloAspects, True,    "right",     (102, 25)],
+			["PA10L",  SloAspects, False,   "left",      (110, 23)],
 
-			["PA8R",   RegAspects, True,    "right",     (102, 27)],
-			["PA8L",   RegAspects, False,   "left",      (110, 25)],
+			["PA8R",   SloAspects, True,    "right",     (102, 27)],
+			["PA8L",   SloAspects, False,   "left",      (110, 25)],
 
-			["PA6R",   RegAspects, True,    "right",     (101, 29)],
-			["PA6LA",  RegAspects, False,   "left",      (109, 27)],
-			["PA6LB",  RegAspects, False,   "left",      (111, 29)],
-			["PA6LC",  RegAspects, False,   "left",      (112, 31)],
+			["PA6R",   SloAspects, True,    "right",     (101, 29)],
+			["PA6LA",  SloAspects, False,   "left",      (109, 27)],
+			["PA6LB",  SloAspects, False,   "left",      (111, 29)],
+			["PA6LC",  SloAspects, False,   "left",      (112, 31)],
 
-			["PA4RA",  RegAspects, True,    "right",     (100, 31)],
-			["PA4RB",  RegAspects, True,    "right",     (100, 33)],
-			["PA4L",   RegAspects, False,   "left",      (111, 34)],
+			["PA4RA",  SloAspects, True,    "right",     (100, 31)],
+			["PA4RB",  SloAspects, True,    "right",     (100, 33)],
+			["PA4L",   SloAspects, False,   "left",      (111, 34)],
 
 			["PA32RA", RegAspects, True,    "rightlong", (119, 27)],
 			["PA32RB", RegAspects, True,    "rightlong", (119, 29)],
-			["PA32L",  RegAspects, False,   "left",      (127, 25)],
+			["PA32L",  SloAspects, False,   "left",      (127, 25)],
 
-			["PA34RA", RegAspects, True,    "right",     (115, 19)],
-			["PA34RB", RegAspects, True,    "right",     (116, 21)],
-			["PA34RC", RegAspects, True,    "right",     (118, 23)],
+			["PA34RA", SloAspects, True,    "right",     (115, 19)],
+			["PA34RB", SloAspects, True,    "right",     (116, 21)],
+			["PA34RC", SloAspects, True,    "right",     (118, 23)],
 			["PA34RD", RegAspects, True,    "rightlong", (119, 25)],
 			
 			["PA34LA", RegAspects, False,   "leftlong",  (127, 21)],

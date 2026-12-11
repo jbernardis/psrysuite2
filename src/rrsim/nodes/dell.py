@@ -49,11 +49,11 @@ class Dell(NodeDlg):
 		]
 
 		self.SwitchPositions = {
-			"Dsw1": {"pos": [[0, 0], [0, 1]], "init": 0},
-			"Dsw3": {"pos": [[0, 2], [0, 3]], "init": 0},
-			"Dsw7": {"pos": [[0, 6], [0, 7]], "init": 0},
-			"Dsw9": {"pos": [[1, 0], [1, 1]], "init": 0},
-			"Dsw11": {"pos": [[1, 2], [1, 3]], "init": 0},
+			"DSw1": {"pos": [[0, 0], [0, 1]], "init": 0},
+			"DSw3": {"pos": [[0, 2], [0, 3]], "init": 0},
+			"DSw7": {"pos": [[0, 6], [0, 7]], "init": 0},
+			"DSw9": {"pos": [[1, 0], [1, 1]], "init": 0},
+			"DSw11": {"pos": [[1, 2], [1, 3]], "init": 0},
 		}
 
 		self.BlockOccupancies = {

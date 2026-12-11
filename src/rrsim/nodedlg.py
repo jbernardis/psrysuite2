@@ -76,7 +76,9 @@ class NodeDlg(wx.Dialog):
 
 		self.widgetMap = {}
 		self.actionsMap = {}
-		self.GroupWidgetMap = {}
+		self.RouteGroupWidgetMap = {}
+		self.SwitchPositionsWidgetMap = {}
+		self.BlockOccupancyWidgetMap = {}
 
 	def SignalBox(self):
 		box = wx.StaticBox(self, wx.ID_ANY, "Signals")
@@ -331,10 +333,19 @@ class NodeDlg(wx.Dialog):
 					self.actionsMap[tuple(bits[bx])] = [hs, bx]
 
 			hsz.Add(hs)
+			self.SwitchPositionsWidgetMap[name] = hs
 
 		bsizer.Add(hsz)
 		box.SetSizer(bsizer)
 		return box
+
+	def SetSwitchPosition(self, name, pos):
+		w = self.SwitchPositionsWidgetMap.get(name, None)
+		if w is None:
+			return False
+
+		w.SetSwitchPosition(pos)
+		return True
 
 	def RouteSelectionBox(self):
 		box = wx.StaticBox(self, wx.ID_ANY, "Route Selection")
@@ -361,7 +372,7 @@ class NodeDlg(wx.Dialog):
 			rs = RouteSelection(box, self, group, names, bits, self.images, init)
 			hsz.Add(rs)
 
-			self.GroupWidgetMap[group] = rs
+			self.RouteGroupWidgetMap[group] = rs
 
 			for name in grpinfo:
 				bits = grpinfo[name]["pos"]
@@ -383,10 +394,19 @@ class NodeDlg(wx.Dialog):
 			hs = BlockOccupancy(box, self, name, self.images)
 
 			hsz.Add(hs)
+			self.BlockOccupancyWidgetMap[name] = hs
 
 		bsizer.Add(hsz)
 		box.SetSizer(bsizer)
 		return box
+
+	def SetOccupancy(self, name, flag):
+		w = self.BlockOccupancyWidgetMap.get(name, None)
+		if w is None:
+			return False
+
+		w.SetOccupied(flag)
+		return True
 
 	def ButtonBox(self):
 		box = wx.StaticBox(self, wx.ID_ANY, "Buttons")
@@ -456,7 +476,7 @@ class NodeDlg(wx.Dialog):
 		return box
 
 	def ToggleBox(self, lbl=None):
-		box = wx.StaticBox(self, wx.ID_ANY, "Toggless" if lbl is None else lbl)
+		box = wx.StaticBox(self, wx.ID_ANY, "Toggles" if lbl is None else lbl)
 		topBorder, otherBorder = box.GetBordersForSizer()
 		bsizer = wx.BoxSizer(wx.VERTICAL)
 		bsizer.AddSpacer(topBorder)

@@ -1,3 +1,4 @@
+import json
 import os
 import sys
 import wx
@@ -36,10 +37,14 @@ from rrsim.nodes.hydejct import HydeJct
 from rrsim.nodes.hyde import Hyde
 from rrsim.nodes.parsonsjct import ParsonsJct
 from rrsim.nodes.portb import PortB
+from rrsim.nodes.porta import PortA
 
 (UpdateEvent, EVT_UPDATE) = wx.lib.newevent.NewEvent()
 
 BTNSZ = wx.Size(100, 40)
+
+MENUFILEOPEN = 101
+MENUEXIT = 199
 
 
 class Settings:
@@ -51,8 +56,7 @@ class Settings:
 		process the command line next and override the settings file with the options seen there
 		"""
 		try:
-			opts, _ = getopt.getopt(sys.argv[1:], "",
-			                        ["port=", "connect", "notriggers"])
+			opts, _ = getopt.getopt(sys.argv[1:], "", ["port=", "connect", "notriggers"])
 		except getopt.GetoptError:
 			print('Invalid command line arguments - ignoring')
 			return
@@ -75,12 +79,15 @@ class RRSimFrame(wx.Frame):
 		self.Bind(wx.EVT_CLOSE, self.OnClose)
 		self.Bind(EVT_UPDATE, self.OnUpdateEvent)
 
+		self.SetUpMenu()
+
 		self.settings = Settings()
 		self.connected = False
 
 		self.SetBackgroundColour(wx.Colour(171, 171, 171))
 
 		self.nodeMap = {}
+		self.nodeNameMap = {}
 
 		self.images = Images(os.path.join(os.getcwd(), "rrsim", "images"))
 
@@ -126,6 +133,7 @@ class RRSimFrame(wx.Frame):
 			[Hyde, "Hyde", HYDE, 5, wx.Point(1230, 260)],
 			[ParsonsJct, "Parson's Jct", PARSONS, 4, wx.Point(720, 300)],
 			[PortB, "Port B", PORTB, 7, wx.Point(890, 340)],
+			[PortA, "Port A", PORTA, 9, wx.Point(850, 490)],
 		]
 
 		self.buttons = []
@@ -133,6 +141,7 @@ class RRSimFrame(wx.Frame):
 		for nclass, name, address, nbytes, loc in self.nodes:
 			dlg = nclass(self, self.rrBus, name, address, nbytes, self.images)
 			self.nodeMap[address] = dlg
+			self.nodeNameMap[name] = dlg
 
 			label = "%s\n0x%02x" % (name, address)
 			btn = wx.Button(self.bkg, wx.ID_ANY, label, pos=loc, size=BTNSZ)
@@ -149,6 +158,100 @@ class RRSimFrame(wx.Frame):
 			else:
 				self.cbPorts.SetValue(self.settings.Port)
 				self.DoConnect(self.settings.Port)
+
+	def SetUpMenu(self):
+		self.CreateStatusBar()
+		menuBar = wx.MenuBar()
+
+		menu1 = wx.Menu()
+		menu1.Append(MENUFILEOPEN, "Open")
+		menu1.AppendSeparator()
+		menu1.Append(MENUEXIT, "Exit")
+
+		menuBar.Append(menu1, "File")
+
+		self.SetMenuBar(menuBar)
+
+		self.Bind(wx.EVT_MENU, self.OnMenuOpen, id=MENUFILEOPEN)
+		self.Bind(wx.EVT_MENU, self.OnClose, id=MENUEXIT)
+
+	def ExecuteScript(self, sdata):
+		lastNode = None
+		errors = []
+		nd = None
+		ln = 0
+		for c in sdata:
+			ln += 1
+			terms = c.strip().split(":")
+			if len(terms) < 2:
+				errors.append("Line %d: Unable to parse" % ln)
+				continue
+
+			nn, cmd = terms[0:2]
+			if nn != lastNode:
+				lastNode = nn
+				nd = self.nodeNameMap.get(nn, None)
+			if nd is None:
+				errors.append("Line %d: Unknown node: %s" % (ln, nn))
+				lastNode = None
+				continue
+
+			if cmd == "switch":
+				try:
+					sname = terms[2]
+					spos = terms[3]
+				except IndexError:
+					errors.append("Line %d: Unable to parse" % ln)
+					continue
+				if not nd.SetSwitchPosition(sname, spos):
+					errors.append("Line %s: Unable to set position of %s:%s to %s" % (ln, nn, sname, spos))
+
+			elif cmd == "occupy":
+				try:
+					sname = terms[2]
+					sflag = terms[3] == "1"
+				except IndexError:
+					errors.append("Line %d: Unable to parse" % ln)
+					continue
+				if not nd.SetOccupancy(sname, sflag):
+					errors.append("Line %s: Unable to set occupancy of %s:%s to %s" % (ln, nn, sname, sflag))
+
+			else:
+				errors.append("Line %d: Unknown command: %s" % (ln, cmd))
+
+		if len(errors) > 0:
+			dlg = wx.MessageDialog(self, "\n".join(errors), "Errors in script", wx.OK | wx.ICON_ERROR)
+			dlg.ShowModal()
+			dlg.Destroy()
+
+	def OnMenuOpen(self, evt):
+		if not self.connected:
+			dlg = wx.MessageDialog(self, "Connect before opening scripts", "Not Connected", wx.OK | wx.ICON_ERROR)
+			dlg.ShowModal()
+			dlg.Destroy()
+			return
+
+		wildcard = "All files (*.*)|*.*"
+		path = None
+		dlg = wx.FileDialog(self,
+			message="Choose a script file",
+			defaultDir=os.getcwd(),
+			defaultFile="",
+			wildcard=wildcard,
+			style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
+
+		rc = dlg.ShowModal()
+		if rc == wx.ID_OK:
+			path = dlg.GetPath()
+
+		dlg.Destroy()
+		if rc != wx.ID_OK:
+			return
+
+		with open(path, "r") as f:
+			lines = f.readlines()
+
+		self.ExecuteScript(lines)
 
 	def EnableButtons(self, flag=True):
 		for b in self.buttons:
@@ -229,6 +332,11 @@ class RRSimFrame(wx.Frame):
 
 		obytes = event.data["updatebits"]["obytes"]
 		chg = event.data["updatebits"]["bits"]
+		print("changed bits for address %s = %s" % (addr, str(chg)))
+		print("Bytes: ", end="")
+		for b in obytes:
+			print("%02x " % int.from_bytes(b), end="")
+		print("")
 		node.UpdateBits(obytes, chg)
 
 	def HideDialogs(self):

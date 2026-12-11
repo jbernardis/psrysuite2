@@ -171,7 +171,7 @@ class Hyde(NodeDlg):
 			lkeys = list(self.RouteGroups[rtgroup].keys())
 			for i in range(len(lkeys)):
 				if lkeys[i] in [HWW, HWE, HEW, HEE]:
-					rg = self.GroupWidgetMap.get(rtgroup, None)
+					rg = self.RouteGroupWidgetMap.get(rtgroup, None)
 					if rg is not None:
 						rg.SetSelection(i)
 

@@ -595,6 +595,16 @@ class SwitchPosition(RRWidget):
 		self.AddSpacer(10)
 		self.Layout()
 
+	def SetSwitchPosition(self, position):
+		if position == 'R':
+			self.bits = [0, 1]
+			p = 1
+		else:
+			self.bits = [1, 0]
+			p = 0
+		self.rb.SetSelection(p)
+		self.panel.SendSwitchPositionValue(self.name, p)
+
 	def PerformAction(self, by, bi, bx, val):
 		logging.debug("switch position PA")
 		if val == 0:
@@ -632,6 +642,15 @@ class BlockOccupancy(RRWidget):
 		self.Add(vsz)
 		self.AddSpacer(10)
 		self.Layout()
+
+	def SetOccupied(self, flag):
+		if flag:
+			self.bits = [1]
+		else:
+			self.bits = [0]
+
+		self.cb.SetValue(flag)
+		self.panel.SendBlockOccupancyValue(self.name, 1 if flag else 0)
 
 
 class Breaker(RRWidget):
