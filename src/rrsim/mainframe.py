@@ -84,6 +84,9 @@ class RRSimFrame(wx.Frame):
 		self.settings = Settings()
 		self.connected = False
 
+		self.recordedScript = []
+		self.record = False
+
 		self.SetBackgroundColour(wx.Colour(171, 171, 171))
 
 		self.nodeMap = {}
@@ -108,6 +111,9 @@ class RRSimFrame(wx.Frame):
 		self.checkPerformTriggered = wx.CheckBox(self.bkg, wx.ID_ANY, "Perform Triggered Actions", pos=wx.Point(100, 660))
 		self.Bind(wx.EVT_CHECKBOX, self.OnPerformTrigger, self.checkPerformTriggered)
 		self.checkPerformTriggered.SetValue(self.settings.PerformTriggeredActions)
+
+		self.checkRecord = wx.CheckBox(self.bkg, wx.ID_ANY, "Record Script", pos=wx.Point(100, 690))
+		self.Bind(wx.EVT_CHECKBOX, self.OnRecord, self.checkRecord)
 
 		self.nodes = [
 			[Yard, "Yard", YARD, 6, wx.Point(100, 300)],
@@ -196,7 +202,7 @@ class RRSimFrame(wx.Frame):
 				lastNode = None
 				continue
 
-			if cmd == "switch":
+			if cmd == "turnout":
 				try:
 					sname = terms[2]
 					spos = terms[3]
@@ -208,13 +214,44 @@ class RRSimFrame(wx.Frame):
 
 			elif cmd == "occupy":
 				try:
-					sname = terms[2]
-					sflag = terms[3] == "1"
+					bname = terms[2]
+					bflag = terms[3] == "1"
 				except IndexError:
 					errors.append("Line %d: Unable to parse" % ln)
 					continue
-				if not nd.SetOccupancy(sname, sflag):
-					errors.append("Line %s: Unable to set occupancy of %s:%s to %s" % (ln, nn, sname, sflag))
+				if not nd.SetOccupancy(bname, bflag):
+					errors.append("Line %s: Unable to set occupancy of %s:%s to %s" % (ln, nn, bname, bflag))
+
+			elif cmd == "breaker":
+				try:
+					bname = terms[2]
+					bflag = terms[3] == "1"
+				except IndexError:
+					errors.append("Line %d: Unable to parse" % ln)
+					continue
+				if not nd.SetBreakerTriggered(bname, bflag):
+					errors.append("Line %s: Unable to set breaker %s:%s state to %s" % (ln, nn, bname, bflag))
+
+			elif cmd == "route":
+				try:
+					gname = terms[2]
+					rname = terms[3]
+				except IndexError:
+					errors.append("Line %d: Unable to parse" % ln)
+					continue
+				if not nd.SetRoute(gname, rname):
+					errors.append("Line %s: Unable to set group %s to route %s" % (ln, gname, rname))
+
+			elif cmd == "siglever":
+				try:
+					lname = terms[2]
+					position = terms[3]
+					callon = terms[4]
+				except IndexError:
+					errors.append("Line %d: Unable to parse" % ln)
+					continue
+				if not nd.SetSignalLever(lname, position, callon):
+					errors.append("Line %s: Unable to set signal lever %s to %s:%s" % (ln, lname, position, callon))
 
 			else:
 				errors.append("Line %d: Unknown command: %s" % (ln, cmd))
@@ -252,6 +289,33 @@ class RRSimFrame(wx.Frame):
 			lines = f.readlines()
 
 		self.ExecuteScript(lines)
+
+	def Record(self, cmd):
+		if not self.record:
+			return
+
+		print("Record:(%s)" % cmd)
+		self.recordedScript.append(cmd)
+
+	def OnRecord(self, _):
+		self.record = not self.record
+		wildcard = "All files (*.*)|*.*"
+
+		if not self.record and len(self.recordedScript) > 0:
+			dlg = wx.FileDialog(
+				self, message="Save file as ...", defaultDir=os.getcwd(),
+				defaultFile="", wildcard=wildcard, style=wx.FD_SAVE | wx.FD_OVERWRITE_PROMPT
+			)
+			rc = dlg.ShowModal()
+			if rc != wx.ID_OK:
+				dlg.Destroy()
+				return
+
+			path = dlg.GetPath()
+
+			with open(path, "w") as sfp:
+				sfp.write("\n".join(self.recordedScript) + "\n")
+			self.recordedScript = []
 
 	def EnableButtons(self, flag=True):
 		for b in self.buttons:
@@ -332,11 +396,11 @@ class RRSimFrame(wx.Frame):
 
 		obytes = event.data["updatebits"]["obytes"]
 		chg = event.data["updatebits"]["bits"]
-		print("changed bits for address %s = %s" % (addr, str(chg)))
-		print("Bytes: ", end="")
-		for b in obytes:
-			print("%02x " % int.from_bytes(b), end="")
-		print("")
+		# print("changed bits for address %s = %s" % (addr, str(chg)))
+		# print("Bytes: ", end="")
+		# for b in obytes:
+		# 	print("%02x " % int.from_bytes(b), end="")
+		# print("")
 		node.UpdateBits(obytes, chg)
 
 	def HideDialogs(self):
@@ -353,7 +417,17 @@ class RRSimFrame(wx.Frame):
 			except Exception as e:
 				logging.debug("Exception %s when trying to destroy Dialogs" % str(e))
 
-	def OnClose(self, _):
+	def OnClose(self, evt):
+		if len(self.recordedScript) > 0:
+			dlg = wx.MessageDialog(self, "Unsaved Script.\nPress Yes to proceed\nor No to cancel",
+								"Exit without saving script?",
+								wx.YES_NO | wx.NO_DEFAULT | wx.ICON_WARNING)
+			rc = dlg.ShowModal()
+			dlg.Destroy()
+			if rc == wx.ID_NO:
+				evt.Veto()
+				return
+
 		try:
 			self.rrBus.kill()
 		except Exception as e:

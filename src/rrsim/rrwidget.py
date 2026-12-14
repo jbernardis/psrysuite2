@@ -678,6 +678,15 @@ class Breaker(RRWidget):
 		self.AddSpacer(10)
 		self.Layout()
 
+	def SetTriggered(self, flag):
+		if flag:
+			self.bits = [1]
+		else:
+			self.bits = [0]
+
+		self.cb.SetValue(flag)
+		self.panel.SendBreakerValue(self.name, 1 if flag else 0)
+
 
 class RouteSelection(RRWidget):
 	def __init__(self, parent, panel, groupname, names, grpbits, images, init):
@@ -783,6 +792,16 @@ class SignalLever(RRWidget):
 		rvright = None if not self.rbright.IsEnabled() else self.rbright.GetValue()
 		rvCallon = self.cbCallOn.IsChecked()
 		return self.name, [rvleft, rvCallon, rvright]
+
+	def SetValue(self, l, co, r):
+		if l != 0:
+			self.rbleft.SetValue(True)
+		elif r != 0:
+			self.rbright.SetValue(True)
+		else:
+			self.rbneutral.SetValue(True)
+
+		self.cbCallOn.SetValue(co != 0)
 
 
 class HandSwitchLever(RRWidget):

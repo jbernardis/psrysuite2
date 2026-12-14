@@ -160,7 +160,7 @@ class NassauNX(NodeDlg):
 			gbsizer.AddSpacer(topBorder)
 
 			for name, bits in blist:
-				hs = Button(gbox, name, self.images)
+				hs = MyButton(gbox, self, name, self.images)
 				self.widgetMap[tuple(bits[0])] = [hs, 0]
 
 				gsz.Add(hs)

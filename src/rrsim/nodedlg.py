@@ -79,6 +79,11 @@ class NodeDlg(wx.Dialog):
 		self.RouteGroupWidgetMap = {}
 		self.SwitchPositionsWidgetMap = {}
 		self.BlockOccupancyWidgetMap = {}
+		self.BreakerWidgetMap = {}
+		self.SigLeverWidgetMap = {}
+
+	def Record(self, cmd):
+		self.parent.Record(self.name + ":" + cmd)
 
 	def SignalBox(self):
 		box = wx.StaticBox(self, wx.ID_ANY, "Signals")
@@ -382,6 +387,25 @@ class NodeDlg(wx.Dialog):
 		box.SetSizer(bsizer)
 		return box
 
+	def SetRoute(self, gname, rname):
+		w = self.RouteGroupWidgetMap.get(gname, None)
+		if w is None:
+			return False
+
+		grpInfo = self.RouteGroups.get(gname, None)
+		if grpInfo is None:
+			return False
+
+		rteList = list(grpInfo.keys())
+		try:
+			ix = rteList.index(rname)
+		except ValueError:
+			return False
+
+		w.SetSelection(ix)
+		self.SendRouteSelectionValue(gname, ix)
+		return True
+
 	def BlockOccupancyBox(self):
 		box = wx.StaticBox(self, wx.ID_ANY, "Block Occupancy")
 		topBorder, otherBorder = box.GetBordersForSizer()
@@ -449,6 +473,7 @@ class NodeDlg(wx.Dialog):
 		for name in self.Breakers:
 			hs = Breaker(box, self, name, self.images)
 
+			self.BreakerWidgetMap[name] = hs
 			hsz.Add(hs)
 
 		bsizer.Add(hsz)
@@ -470,6 +495,7 @@ class NodeDlg(wx.Dialog):
 					disabled.append(bx)
 			sl = SignalLever(box, self, slnm, self.images, disabled)
 			hsz.Add(sl)
+			self.SigLeverWidgetMap[slnm] = sl
 
 		bsizer.Add(hsz)
 		box.SetSizer(bsizer)
@@ -532,12 +558,23 @@ class NodeDlg(wx.Dialog):
 			lvalues.append(value)
 
 		self.rrbus.SetInputBits(self.address, lbytes, lbits, lvalues)
+		self.Record("turnout:%s:%s" % (name, "N" if choice == 0 else "R"))
 
 	def OnBreaker(self, event):
 		cb = event.GetEventObject()
 		name = cb.GetLabel()
-		occ = 1 if cb.IsChecked() else 0
-		self.SendBreakerValue(name, occ)
+		brk = 1 if cb.IsChecked() else 0
+		self.Record("breaker:%s:%d" % (name, brk))
+		self.SendBreakerValue(name, brk)
+
+	def SetBreakerTriggered(self, bname, flag):
+		w = self.BreakerWidgetMap.get(bname, None)
+		if w is None:
+			return False
+
+		w.SetTriggered(flag)
+		self.SendBreakerValue(bname, flag)
+		return True
 
 	def SendBreakerValue(self, name, value):
 		occpos = self.Breakers[name][0]
@@ -548,6 +585,7 @@ class NodeDlg(wx.Dialog):
 		name = cb.GetLabel()
 		occ = 1 if cb.IsChecked() else 0
 		self.SendBlockOccupancyValue(name, occ)
+		self.Record("occupy:%s:%d" % (name, occ))
 
 	def SendBlockOccupancyValue(self, name, value):
 		occpos = self.BlockOccupancies[name][0]
@@ -572,12 +610,32 @@ class NodeDlg(wx.Dialog):
 			lvalues.append(1 if rtnm == routeName else 0)
 
 		self.rrbus.SetInputBits(self.address, lbytes, lbits, lvalues)
+		self.Record("route:%s:%s" % (name, routeName))
 
 	def OnSignalLever(self, event):
 		rb = event.GetEventObject()
 		sl = rb.user_data
 		slName, slFlags = sl.GetValue()
 		self.ShowSignalLeverValue(slName, slFlags)
+
+	def SetSignalLever(self, lname, position, callon):
+		w = self.SigLeverWidgetMap.get(lname, None)
+		if w is None:
+			return False
+
+		if position == "L":
+			l = True
+			r = False
+		elif position == "R":
+			l = False
+			r = True
+		else:
+			l = False
+			r = False
+
+		w.SetValue(l, callon, r)
+		self.ShowSignalLeverValue(lname, [l, callon, r])
+		return True
 
 	def ShowSignalLeverValue(self, slName, slFlags):
 		bitPositions = self.SignalLevers[slName]
@@ -588,15 +646,28 @@ class NodeDlg(wx.Dialog):
 
 		for bx in range(len(bitPositions)):
 			if bitPositions[bx] is None:
-				pass
+				continue
 			elif slFlags[bx]:
-				lbytes.append(bitPositions[bx][0])
-				lbits.append(bitPositions[bx][1])
-				lvalues.append(1)
+				v = 1
 			else:
-				lbytes.append(bitPositions[bx][0])
-				lbits.append(bitPositions[bx][1])
-				lvalues.append(0)
+				v = 0
+			lbytes.append(bitPositions[bx][0])
+			lbits.append(bitPositions[bx][1])
+			lvalues.append(v)
+
+		l = slFlags[0]
+		co = slFlags[1]
+		r = slFlags[2]
+		if l:
+			position = 'L'
+		elif r:
+			position = 'R'
+		else:
+			position = 'N'
+
+		callon = 1 if co else 0
+
+		self.Record("siglever:%s:%s:%d" % (slName, position, callon))
 
 		self.rrbus.SetInputBits(self.address, lbytes, lbits, lvalues)
 
