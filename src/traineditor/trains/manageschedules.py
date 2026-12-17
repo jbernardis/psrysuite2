@@ -230,10 +230,11 @@ class SchedulesReport(Report):
 			linfo = self.locos.getLoco(loco)
 			if linfo is not None:
 				if len(desc) == 0:
-					desc = linfo["desc"]
+					desc = "" if linfo["desc"] is None else linfo["desc"]
 				else:
-					if len(linfo["desc"]) > 0:
-						desc = linfo["desc"] + " / " + desc
+					ld = "" if linfo["desc"] is None else linfo["desc"]
+					if len(ld) > 0:
+						desc = ld + " / " + desc
 
 				if linfo["short"]:
 					loco += "(s)"

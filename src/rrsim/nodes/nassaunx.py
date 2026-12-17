@@ -190,6 +190,9 @@ class NassauNX(NodeDlg):
 		self.buttonsSeen = []
 
 	def ShowRoute(self):
+		if not self.parent.PerformTriggeredActionCheck():
+			return
+
 		e1 = self.buttonsSeen[0]
 		e2 = self.buttonsSeen[1]
 

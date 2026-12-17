@@ -142,7 +142,10 @@ class CliffFrame(MainFrame):
 			nt.draw(dc)
 
 	def SetupScreen(self):
-		self.title = "Cliff Monitor"
+		if self.settings.dispatcher.satellite:
+			self.title = "Cliff Satellite"
+		else:
+			self.title = "Cliff Monitor"
 		self.title += " v2 (" + version["date"] + ") "
 		self.Bind(wx.EVT_CLOSE, self.OnClose)
 		self.bitmaps = BitMaps(os.path.join(os.getcwd(), "images", "bitmaps"))

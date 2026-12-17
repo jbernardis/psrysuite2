@@ -49,6 +49,7 @@ class Bus:
 				parity=serial.PARITY_NONE,
 				stopbits=serial.STOPBITS_ONE)  #  ,
 				#  timeout=0.02)
+			self.port.reset_input_buffer()
 
 		except serial.SerialException:
 			self.port = None
@@ -102,6 +103,29 @@ class Bus:
 			return None
 
 		return list(reversed(inbuf))
+
+	def recvAddress(self):
+		if not self.initialized:
+			return None
+
+		if self.cancelled:
+			return None
+
+		tries = 0
+		inbuf = []
+		while tries < MAXTRIES and not self.cancelled:
+			try:
+				b = self.port.read(1)
+			except Exception as e:
+				logging.error("Exception %s when trying to read" % str(e))
+				b = b""
+
+			if len(b) == 0:
+				tries += 1
+			else:
+				return int.from_bytes([b[0]], signed=False)
+
+		return None
 
 	def resetInputBuffer(self):
 		if self.cancelled:
@@ -358,19 +382,20 @@ class RailroadBus(threading.Thread):
 				time.sleep(1)
 				continue
 
-			address = self.rrBus.recv(1)
+			# address = self.rrBus.recv(1)
+			addr = self.rrBus.recvAddress()
 
 			if not self.forever:
 				break
 			if not self.connected:
 				continue
 
-			if address is None:
+			if addr is None:
 				logging.error("no address received")
 				self.rrBus.resetInputBuffer()  #  clear out input buffer
 				continue
 
-			addr = int.from_bytes(address[0], signed=False)
+			# addr = int.from_bytes(address[0], signed=False)
 			nd = self.nodeMap.get(addr, None)
 			if nd is None:
 				logging.error("Unknown address: %x" % addr)

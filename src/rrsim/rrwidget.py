@@ -606,7 +606,6 @@ class SwitchPosition(RRWidget):
 		self.panel.SendSwitchPositionValue(self.name, p)
 
 	def PerformAction(self, by, bi, bx, val):
-		logging.debug("switch position PA")
 		if val == 0:
 			return
 

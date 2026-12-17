@@ -12,6 +12,7 @@ class RailroadIOException(Exception):
 		return "0x%02x" % self.address
 '''
 
+
 class Bus:
 	def __init__(self, tty):
 		self.initialized = False

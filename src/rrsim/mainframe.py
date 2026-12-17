@@ -38,6 +38,7 @@ from rrsim.nodes.hyde import Hyde
 from rrsim.nodes.parsonsjct import ParsonsJct
 from rrsim.nodes.portb import PortB
 from rrsim.nodes.porta import PortA
+from rrsim.listdlg import ListDlg
 
 (UpdateEvent, EVT_UPDATE) = wx.lib.newevent.NewEvent()
 
@@ -45,6 +46,7 @@ BTNSZ = wx.Size(100, 40)
 
 MENUFILEOPEN = 101
 MENUEXIT = 199
+
 
 
 class Settings:
@@ -84,7 +86,6 @@ class RRSimFrame(wx.Frame):
 		self.settings = Settings()
 		self.connected = False
 
-		self.recordedScript = []
 		self.record = False
 
 		self.SetBackgroundColour(wx.Colour(171, 171, 171))
@@ -103,17 +104,23 @@ class RRSimFrame(wx.Frame):
 		self.rrBus = RailroadBus(self)
 		self.rrBus.start()
 
-		self.bConnect = wx.Button(self.bkg, wx.ID_ANY, "Connect", pos=wx.Point(100, 600), size=BTNSZ)
+		baseline = 550
+
+		self.bConnect = wx.Button(self.bkg, wx.ID_ANY, "Connect", pos=wx.Point(100, baseline), size=BTNSZ)
 		self.Bind(wx.EVT_BUTTON, self.BConnect, self.bConnect)
 
-		self.cbPorts = wx.ComboBox(self.bkg, wx.ID_ANY, ports[0], choices=ports, pos=wx.Point(220, 610))
+		self.cbPorts = wx.ComboBox(self.bkg, wx.ID_ANY, ports[0], choices=ports, pos=wx.Point(220, baseline+10))
 
-		self.checkPerformTriggered = wx.CheckBox(self.bkg, wx.ID_ANY, "Perform Triggered Actions", pos=wx.Point(100, 660))
+		self.checkPerformTriggered = wx.CheckBox(self.bkg, wx.ID_ANY, "Perform Triggered Actions", pos=wx.Point(100, baseline+60))
 		self.Bind(wx.EVT_CHECKBOX, self.OnPerformTrigger, self.checkPerformTriggered)
 		self.checkPerformTriggered.SetValue(self.settings.PerformTriggeredActions)
 
-		self.checkRecord = wx.CheckBox(self.bkg, wx.ID_ANY, "Record Script", pos=wx.Point(100, 690))
-		self.Bind(wx.EVT_CHECKBOX, self.OnRecord, self.checkRecord)
+		stRec = wx.StaticText(self.bkg, wx.ID_ANY, "Recording:", pos=wx.Point(100, baseline+100))
+		self.bRecord = wx.Button(self.bkg, wx.ID_ANY, "Start", pos=wx.Point(166, baseline+90), size=BTNSZ)
+		self.Bind(wx.EVT_BUTTON, self.OnRecord, self.bRecord)
+
+		self.bRecShow = wx.Button(self.bkg, wx.ID_ANY, "Show", pos=wx.Point(266, baseline+90),  size=BTNSZ)
+		self.Bind(wx.EVT_BUTTON, self.OnRecShow, self.bRecShow)
 
 		self.nodes = [
 			[Yard, "Yard", YARD, 6, wx.Point(100, 300)],
@@ -165,6 +172,9 @@ class RRSimFrame(wx.Frame):
 				self.cbPorts.SetValue(self.settings.Port)
 				self.DoConnect(self.settings.Port)
 
+		self.dlgRecord = ListDlg(self, "Recorded Script")
+		self.dlgRecord.Hide()
+
 	def SetUpMenu(self):
 		self.CreateStatusBar()
 		menuBar = wx.MenuBar()
@@ -186,8 +196,15 @@ class RRSimFrame(wx.Frame):
 		errors = []
 		nd = None
 		ln = 0
-		for c in sdata:
+		for cstr in sdata:
 			ln += 1
+			c = cstr.strip()
+			if len(c) == 0:  # skip blank lines
+				continue
+
+			if c.startswith("#"):  # skip comments
+				continue
+
 			terms = c.strip().split(":")
 			if len(terms) < 2:
 				errors.append("Line %d: Unable to parse" % ln)
@@ -294,28 +311,29 @@ class RRSimFrame(wx.Frame):
 		if not self.record:
 			return
 
-		print("Record:(%s)" % cmd)
-		self.recordedScript.append(cmd)
+		self.dlgRecord.AddItem(cmd)
 
 	def OnRecord(self, _):
-		self.record = not self.record
-		wildcard = "All files (*.*)|*.*"
+		if self.record:
+			self.record = False
+			self.bRecord.SetLabel("Start")
+		else:
+			self.record = True
+			self.bRecord.SetLabel("Stop")
 
-		if not self.record and len(self.recordedScript) > 0:
-			dlg = wx.FileDialog(
-				self, message="Save file as ...", defaultDir=os.getcwd(),
-				defaultFile="", wildcard=wildcard, style=wx.FD_SAVE | wx.FD_OVERWRITE_PROMPT
-			)
-			rc = dlg.ShowModal()
-			if rc != wx.ID_OK:
-				dlg.Destroy()
-				return
+		if self.record:
+			self.dlgRecord.Raise()
+			self.dlgRecord.Show()
+			self.bRecShow.SetLabel("Hide")
 
-			path = dlg.GetPath()
-
-			with open(path, "w") as sfp:
-				sfp.write("\n".join(self.recordedScript) + "\n")
-			self.recordedScript = []
+	def OnRecShow(self, _):
+		if self.dlgRecord.IsShown():
+			self.dlgRecord.Hide()
+			self.bRecShow.SetLabel("Show")
+		else:
+			self.dlgRecord.Raise()
+			self.dlgRecord.Show()
+			self.bRecShow.SetLabel("Hide")
 
 	def EnableButtons(self, flag=True):
 		for b in self.buttons:
@@ -408,7 +426,7 @@ class RRSimFrame(wx.Frame):
 			try:
 				dlg.Hide()
 			except Exception as e:
-				logging.debug("Exception %s when trying to destroy Dialogs" % str(e))
+				logging.debug("Exception %s when trying to hide Dialogs" % str(e))
 
 	def DestroyDialogs(self):
 		for dlg in self.nodeMap.values():
@@ -418,7 +436,7 @@ class RRSimFrame(wx.Frame):
 				logging.debug("Exception %s when trying to destroy Dialogs" % str(e))
 
 	def OnClose(self, evt):
-		if len(self.recordedScript) > 0:
+		if  self.dlgRecord.HasData():
 			dlg = wx.MessageDialog(self, "Unsaved Script.\nPress Yes to proceed\nor No to cancel",
 								"Exit without saving script?",
 								wx.YES_NO | wx.NO_DEFAULT | wx.ICON_WARNING)
@@ -434,4 +452,5 @@ class RRSimFrame(wx.Frame):
 			logging.debug("Exception %s when trying to kill bus IO thread" % str(e))
 
 		self.DestroyDialogs()
+		self.dlgRecord.Destroy()
 		self.Destroy()
