@@ -2,6 +2,13 @@ Add to rrsim:
     scripting for
         possibly for hand switch levers
     auto exec script
+    add menus for:
+        Route Selection and Buttons
+        Misc/toggles, indicators
+        Hand Switch Locks, indicators, levers, reverse indicators
+        stop relays
+        add turnout locks to turnout menu
+        add signal levers to signal menu
 
 
 

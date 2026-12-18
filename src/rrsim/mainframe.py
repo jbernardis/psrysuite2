@@ -44,10 +44,6 @@ from rrsim.listdlg import ListDlg
 
 BTNSZ = wx.Size(100, 40)
 
-MENUFILEOPEN = 101
-MENUEXIT = 199
-
-
 
 class Settings:
 	def __init__(self):
@@ -81,7 +77,32 @@ class RRSimFrame(wx.Frame):
 		self.Bind(wx.EVT_CLOSE, self.OnClose)
 		self.Bind(EVT_UPDATE, self.OnUpdateEvent)
 
-		self.SetUpMenu()
+		self.nodes = [
+			[Yard, "Yard", YARD, 6, wx.Point(100, 300)],
+			[Kale, "Kale", KALE, 3, wx.Point(100, 350)],
+			[EastEndJct, "East End Jct", EASTJCT, 2, wx.Point(200, 190)],
+			[Cornell, "Cornell Jct", CORNELL, 2, wx.Point(650, 230)],
+			[YardSW, "Yard Switch", YARDSW, 5, wx.Point(100, 400)],
+			[Latham, "Latham", LATHAM, 5, wx.Point(840, 230)],
+			[Carlton, "Carlton", CARLTON, 5, wx.Point(990, 430)],
+			[Dell, "Dell", DELL, 4, wx.Point(700, 600)],
+			[Foss, "Foss", FOSS, 3, wx.Point(300, 450)],
+			[Shore, "Shore", SHORE, 6, wx.Point(500, 210)],
+			[Krulish, "Krulish", KRULISH, 3, wx.Point(980, 620)],
+			[NassauW, "Nassau West", NASSAUW, 8, wx.Point(630, 490)],
+			[NassauE, "Nassau East", NASSAUE, 4, wx.Point(430, 410)],
+			[NassauNX, "Nassau Switch", NASSAUNX, 3, wx.Point(590, 390)],
+			[Bank, "Bank", BANK, 4, wx.Point(30, 130)],
+			[Cliveden, "Cliveden", CLIVEDEN, 4, wx.Point(940, 130)],
+			[GreenMountain, "Green Mountain", GREENMTN, 3, wx.Point(1030, 330)],
+			[Sheffield, "Sheffield", SHEFFIELD, 4, wx.Point(1130, 380)],
+			[Cliff, "Cliff", CLIFF, 8, wx.Point(1090, 150)],
+			[HydeJct, "Hyde Jct", HYDEJCT, 3, wx.Point(1080, 60)],
+			[Hyde, "Hyde", HYDE, 5, wx.Point(1230, 260)],
+			[ParsonsJct, "Parson's Jct", PARSONS, 4, wx.Point(720, 300)],
+			[PortB, "Port B", PORTB, 7, wx.Point(890, 340)],
+			[PortA, "Port A", PORTA, 9, wx.Point(850, 490)],
+		]
 
 		self.settings = Settings()
 		self.connected = False
@@ -122,33 +143,6 @@ class RRSimFrame(wx.Frame):
 		self.bRecShow = wx.Button(self.bkg, wx.ID_ANY, "Show", pos=wx.Point(266, baseline+90),  size=BTNSZ)
 		self.Bind(wx.EVT_BUTTON, self.OnRecShow, self.bRecShow)
 
-		self.nodes = [
-			[Yard, "Yard", YARD, 6, wx.Point(100, 300)],
-			[Kale, "Kale", KALE, 3, wx.Point(100, 350)],
-			[EastEndJct, "East End Jct", EASTJCT, 2, wx.Point(200, 190)],
-			[Cornell, "Cornell Jct", CORNELL, 2, wx.Point(650, 230)],
-			[YardSW, "Yard Switch", YARDSW, 5, wx.Point(100, 400)],
-			[Latham, "Latham", LATHAM, 5, wx.Point(840, 230)],
-			[Carlton, "Carlton", CARLTON, 5, wx.Point(990, 430)],
-			[Dell, "Dell", DELL, 4, wx.Point(700, 600)],
-			[Foss, "Foss", FOSS, 3, wx.Point(300, 450)],
-			[Shore, "Shore", SHORE, 6, wx.Point(500, 210)],
-			[Krulish, "Krulish", KRULISH, 3, wx.Point(980, 620)],
-			[NassauW, "Nassau West", NASSAUW, 8, wx.Point(630, 490)],
-			[NassauE, "Nassau East", NASSAUE, 4, wx.Point(430, 410)],
-			[NassauNX, "Nassau Switch", NASSAUNX, 3, wx.Point(590, 390)],
-			[Bank, "Bank", BANK, 4, wx.Point(30, 130)],
-			[Cliveden, "Cliveden", CLIVEDEN, 4, wx.Point(940, 130)],
-			[GreenMountain, "Green Mountain", GREENMTN, 3, wx.Point(1030, 330)],
-			[Sheffield, "Sheffield", SHEFFIELD, 4, wx.Point(1130, 380)],
-			[Cliff, "Cliff", CLIFF, 8, wx.Point(1090, 150)],
-			[HydeJct, "Hyde Jct", HYDEJCT, 3, wx.Point(1080, 60)],
-			[Hyde, "Hyde", HYDE, 5, wx.Point(1230, 260)],
-			[ParsonsJct, "Parson's Jct", PARSONS, 4, wx.Point(720, 300)],
-			[PortB, "Port B", PORTB, 7, wx.Point(890, 340)],
-			[PortA, "Port A", PORTA, 9, wx.Point(850, 490)],
-		]
-
 		self.buttons = []
 
 		for nclass, name, address, nbytes, loc in self.nodes:
@@ -161,6 +155,8 @@ class RRSimFrame(wx.Frame):
 			self.Bind(wx.EVT_BUTTON, lambda event, addr=address: self.OnBNode(event, addr), btn)
 			self.buttons.append(btn)
 
+		self.SetUpMenu()
+
 		self.EnableButtons(False)
 
 		if self.settings.AutoConnect:
@@ -172,7 +168,7 @@ class RRSimFrame(wx.Frame):
 				self.cbPorts.SetValue(self.settings.Port)
 				self.DoConnect(self.settings.Port)
 
-		self.dlgRecord = ListDlg(self, "Recorded Script")
+		self.dlgRecord = ListDlg(self, "Recorded Script", self.ScriptHide)
 		self.dlgRecord.Hide()
 
 	def SetUpMenu(self):
@@ -180,16 +176,255 @@ class RRSimFrame(wx.Frame):
 		menuBar = wx.MenuBar()
 
 		menu1 = wx.Menu()
-		menu1.Append(MENUFILEOPEN, "Open")
+		mi1 = menu1.Append(wx.ID_ANY, "Open")
 		menu1.AppendSeparator()
-		menu1.Append(MENUEXIT, "Exit")
+		mi2 = menu1.Append(wx.ID_ANY, "Exit")
+		self.Bind(wx.EVT_MENU, self.OnMenuOpen, mi1)
+		self.Bind(wx.EVT_MENU, self.OnClose, mi2)
 
 		menuBar.Append(menu1, "File")
 
+		for ml in [self.NodeMenu(), self.SignalMenu(), self.TurnoutMenu(), self.BlockMenu(), self.BreakerMenu()]:
+			for menu, label in ml:
+				menuBar.Append(menu, label)
+
 		self.SetMenuBar(menuBar)
 
-		self.Bind(wx.EVT_MENU, self.OnMenuOpen, id=MENUFILEOPEN)
-		self.Bind(wx.EVT_MENU, self.OnClose, id=MENUEXIT)
+	def NodeMenu(self):
+		menuNode = wx.Menu()
+		for nd in sorted(list(self.nodeNameMap.keys())):
+			dlg = self.nodeNameMap[nd]
+			mi = menuNode.Append(wx.ID_ANY, "%s (0x%02x)" % (nd, dlg.Address()))
+			self.Bind(wx.EVT_MENU, lambda event, ndlg=dlg: self.OnMenuNode(event, ndlg), mi)
+
+		return [[menuNode, "Nodes"]]
+
+	def SignalMenu(self):
+		allsigs = []
+		allinds = []
+		for nd in sorted(list(self.nodeNameMap.keys())):
+			dlg = self.nodeNameMap[nd]
+			sigs, siginds = dlg.GetSignals()
+			s = [[sn, dlg] for sn in sigs]
+			allsigs.extend(s)
+			i = [[sn, dlg] for sn in siginds]
+			allinds.extend(i)
+
+		allsigs.sort(key=lambda row: row[0])
+		allinds.sort(key=lambda row: row[0])
+		menuSigs = wx.Menu()
+		menuLetter = None
+		firstletter = None
+		for sn, dlg in allsigs:
+			if firstletter != sn[0]:
+				if firstletter is not None:
+					menuSigs.Append(wx.ID_ANY, firstletter, menuLetter)
+
+				firstletter = sn[0]
+				menuLetter = wx.Menu()
+			mi = menuLetter.Append(wx.ID_ANY, sn)
+			self.Bind(wx.EVT_MENU, lambda event, ndlg=dlg: self.OnMenuNode(event, ndlg), mi)
+
+		subMenus = []
+		if menuLetter is not None:
+			menuSigs.Append(wx.ID_ANY, firstletter, menuLetter)
+			subMenus.append([menuSigs, "Signals"])
+
+		menuSigInds = wx.Menu()
+		menuLetter = None
+		firstletter = None
+		for sn, dlg in allinds:
+			if firstletter != sn[0]:
+				if firstletter is not None:
+					menuSigInds.Append(wx.ID_ANY, firstletter, menuLetter)
+
+				firstletter = sn[0]
+				menuLetter = wx.Menu()
+
+			mi = menuLetter.Append(wx.ID_ANY, sn)
+			self.Bind(wx.EVT_MENU, lambda event, ndlg=dlg: self.OnMenuNode(event, ndlg), mi)
+
+		if menuLetter is not None:
+			menuSigInds.Append(wx.ID_ANY, firstletter, menuLetter)
+			subMenus.append([menuSigInds, "Indicators"])
+
+		m = wx.Menu()
+		for sm, lbl in subMenus:
+			m.Append(wx.ID_ANY, lbl, sm)
+
+		return [[m, "Signals"]]
+
+	def TurnoutMenu(self):
+		alltpos = []
+		alltctl = []
+		for nd in sorted(list(self.nodeNameMap.keys())):
+			dlg = self.nodeNameMap[nd]
+			tctl, tpos = dlg.GetTurnouts()
+			t = [[tn, dlg] for tn in tpos]
+			alltpos.extend(t)
+			t = [[tn, dlg] for tn in tctl]
+			alltctl.extend(t)
+
+		alltctl.sort(key=lambda row: row[0])
+		menuToCtl = wx.Menu()
+		menuLetter = None
+		firstletter = None
+		for sn, dlg in alltctl:
+			if firstletter != sn[0]:
+				if firstletter is not None:
+					menuToCtl.Append(wx.ID_ANY, firstletter, menuLetter)
+
+				firstletter = sn[0]
+				menuLetter = wx.Menu()
+
+			mi = menuLetter.Append(wx.ID_ANY, sn)
+			self.Bind(wx.EVT_MENU, lambda event, ndlg=dlg: self.OnMenuNode(event, ndlg), mi)
+
+		subMenus = []
+		if menuLetter is not None:
+			menuToCtl.Append(wx.ID_ANY, firstletter, menuLetter)
+			subMenus.append([menuToCtl, "Controls"])
+
+		alltpos.sort(key=lambda row: row[0])
+		menuToPos = wx.Menu()
+		menuLetter = None
+		firstletter = None
+
+		for sn, dlg in alltpos:
+			if firstletter != sn[0]:
+				if firstletter is not None:
+					menuToPos.Append(wx.ID_ANY, firstletter, menuLetter)
+				firstletter = sn[0]
+				menuLetter = wx.Menu()
+
+			mi = menuLetter.Append(wx.ID_ANY, sn)
+			self.Bind(wx.EVT_MENU, lambda event, ndlg=dlg: self.OnMenuNode(event, ndlg), mi)
+
+		if menuLetter is not None:
+			menuToPos.Append(wx.ID_ANY, firstletter, menuLetter)
+			subMenus.append([menuToPos, "Position"])
+
+		m = wx.Menu()
+		for sm, lbl in subMenus:
+			m.Append(wx.ID_ANY, lbl, sm)
+
+		return [[m, "Turnouts"]]
+
+	def BlockMenu(self):
+		allblks = []
+		allinds = []
+		for nd in sorted(list(self.nodeNameMap.keys())):
+			dlg = self.nodeNameMap[nd]
+			blks, inds = dlg.GetBlocks()
+			b = [[bn, dlg] for bn in blks]
+			allblks.extend(b)
+			i = [[bn, dlg] for bn in inds]
+			allinds.extend(i)
+
+		allblks.sort(key=lambda row: row[0])
+		menuBlks = wx.Menu()
+		menuLetter = None
+		firstletter = None
+		for bn, dlg in allblks:
+			if firstletter != bn[0]:
+				if firstletter is not None:
+					menuBlks.Append(wx.ID_ANY, firstletter, menuLetter)
+
+				firstletter = bn[0]
+				menuLetter = wx.Menu()
+
+			mi = menuLetter.Append(wx.ID_ANY, bn)
+			self.Bind(wx.EVT_MENU, lambda event, ndlg=dlg: self.OnMenuNode(event, ndlg), mi)
+
+		subMenus = []
+		if menuLetter is not None:
+			menuBlks.Append(wx.ID_ANY, firstletter, menuLetter)
+			subMenus.append([menuBlks, "Blocks"])
+
+		allinds.sort(key=lambda row: row[0])
+		menuInds = wx.Menu()
+		menuLetter = None
+		firstletter = None
+
+		for bn, dlg in allinds:
+			if firstletter != bn[0]:
+				if firstletter is not None:
+					menuInds.Append(wx.ID_ANY, firstletter, menuLetter)
+				firstletter = bn[0]
+				menuLetter = wx.Menu()
+
+			mi = menuLetter.Append(wx.ID_ANY, bn)
+			self.Bind(wx.EVT_MENU, lambda event, ndlg=dlg: self.OnMenuNode(event, ndlg), mi)
+
+		if menuLetter is not None:
+			menuInds.Append(wx.ID_ANY, firstletter, menuLetter)
+			subMenus.append([menuInds, "Indicators"])
+
+		m = wx.Menu()
+		for sm, lbl in subMenus:
+			m.Append(wx.ID_ANY, lbl, sm)
+
+		return [[m, "Blocks"]]
+
+	def BreakerMenu(self):
+		allbrkrs = []
+		allinds = []
+		for nd in sorted(list(self.nodeNameMap.keys())):
+			dlg = self.nodeNameMap[nd]
+			brkrs, inds = dlg.GetBreakers()
+			b = [[bn, dlg] for bn in brkrs]
+			allbrkrs.extend(b)
+			i = [[bn, dlg] for bn in inds]
+			allinds.extend(i)
+
+		allbrkrs.sort(key=lambda row: row[0])
+		menuBrkrs = wx.Menu()
+		menuLetter = None
+		firstletter = None
+		for bn, dlg in allbrkrs:
+			if firstletter != bn[0]:
+				if firstletter is not None:
+					menuBrkrs.Append(wx.ID_ANY, firstletter, menuLetter)
+
+				firstletter = bn[0]
+				menuLetter = wx.Menu()
+
+			mi = menuLetter.Append(wx.ID_ANY, bn)
+			self.Bind(wx.EVT_MENU, lambda event, ndlg=dlg: self.OnMenuNode(event, ndlg), mi)
+
+		subMenus = []
+		if menuLetter is not None:
+			menuBrkrs.Append(wx.ID_ANY, firstletter, menuLetter)
+			subMenus.append([menuBrkrs, "Breakers"])
+
+		allinds.sort(key=lambda row: row[0])
+		menuInds = wx.Menu()
+		menuLetter = None
+		firstletter = None
+
+		for bn, dlg in allinds:
+			if firstletter != bn[0]:
+				if firstletter is not None:
+					menuInds.Append(wx.ID_ANY, firstletter, menuLetter)
+				firstletter = bn[0]
+				menuLetter = wx.Menu()
+
+			mi = menuLetter.Append(wx.ID_ANY, bn)
+			self.Bind(wx.EVT_MENU, lambda event, ndlg=dlg: self.OnMenuNode(event, ndlg), mi)
+
+		if menuLetter is not None:
+			menuInds.Append(wx.ID_ANY, firstletter, menuLetter)
+			subMenus.append([menuInds, "Indicators"])
+
+		m = wx.Menu()
+		for sm, lbl in subMenus:
+			m.Append(wx.ID_ANY, lbl, sm)
+
+		return [[m, "Breakers"]]
+
+	def OnMenuNode(self, event, dlg):
+		dlg.Show()
+		dlg.Raise()
 
 	def ExecuteScript(self, sdata):
 		lastNode = None
@@ -327,6 +562,9 @@ class RRSimFrame(wx.Frame):
 			self.bRecShow.SetLabel("Hide")
 
 	def OnRecShow(self, _):
+		self.ScriptHide()
+
+	def ScriptHide(self):
 		if self.dlgRecord.IsShown():
 			self.dlgRecord.Hide()
 			self.bRecShow.SetLabel("Show")

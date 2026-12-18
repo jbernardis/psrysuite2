@@ -82,8 +82,33 @@ class NodeDlg(wx.Dialog):
 		self.BreakerWidgetMap = {}
 		self.SigLeverWidgetMap = {}
 
+	def Address(self):
+		return self.address
+
+	def Name(self):
+		return self.name
+
 	def Record(self, cmd):
 		self.parent.Record(self.name + ":" + cmd)
+
+	def GetSignals(self):
+		signals = []
+		siginds = []
+
+		for name in [s[0] for s in self.HighSignals]:
+			signals.append(name)
+		for name in [s[0] for s in self.SlowSignals]:
+			signals.append(name)
+		for name in [s[0] for s in self.DwarfSignals]:
+			signals.append(name)
+
+		signals.sort()
+
+		for name in [s[0] for s in self.SignalIndicators]:
+			siginds.append(name)
+
+		siginds.sort()
+		return signals, siginds
 
 	def SignalBox(self):
 		box = wx.StaticBox(self, wx.ID_ANY, "Signals")
@@ -227,6 +252,17 @@ class NodeDlg(wx.Dialog):
 		box.SetSizer(bsizer)
 		return box
 
+	def GetTurnouts(self):
+		positions = []
+		controls = []
+
+		for name in [s[0] for s in self.SwitchControls]:
+			controls.append(name)
+		controls.sort()
+
+		positions = sorted(list(self.SwitchPositions.keys()))
+		return controls, positions
+
 	def StopRelayBox(self):
 		box = wx.StaticBox(self, wx.ID_ANY, "Stop Relays")
 		topBorder, otherBorder = box.GetBordersForSizer()
@@ -285,6 +321,15 @@ class NodeDlg(wx.Dialog):
 		bsizer.Add(hsz)
 		box.SetSizer(bsizer)
 		return box
+
+	def GetBreakers(self):
+		inds = []
+		for name in [s[0] for s in self.BreakerIndicators]:
+			inds.append(name)
+		inds.sort()
+
+		brkrs = sorted(list(self.Breakers.keys()))
+		return brkrs, inds
 
 	def IndicatorBox(self, lbl=None):
 		box = wx.StaticBox(self, wx.ID_ANY, "Indicators" if lbl is None else lbl)
@@ -423,6 +468,15 @@ class NodeDlg(wx.Dialog):
 		bsizer.Add(hsz)
 		box.SetSizer(bsizer)
 		return box
+
+	def GetBlocks(self):
+		inds = []
+		for name in [s[0] for s in self.OccupancyIndicators]:
+			inds.append(name)
+		inds.sort()
+
+		blks = sorted(list(self.BlockOccupancies.keys()))
+		return blks, inds
 
 	def SetOccupancy(self, name, flag):
 		w = self.BlockOccupancyWidgetMap.get(name, None)

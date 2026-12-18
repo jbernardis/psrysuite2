@@ -3,12 +3,11 @@ import os
 
 
 class ListDlg(wx.Dialog):
-    def __init__(self, parent, title):   # , dataList, dlgexit, dataclear):
+    def __init__(self, parent, title, dlgHide):
         wx.Dialog.__init__(self, parent, style=wx.CAPTION | wx.CLOSE_BOX | wx.STAY_ON_TOP)
 
         self.parent = parent
-        self.dlgexit = None  # dlgexit
-        self.dataclear = None  # dataclear
+        self.dlgHide = dlgHide
 
         self.SetTitle(title)
         self.title = title
@@ -36,7 +35,7 @@ class ListDlg(wx.Dialog):
 
         bsz.AddSpacer(50)
 
-        self.bExit = wx.Button(self, wx.ID_ANY, "Close")
+        self.bExit = wx.Button(self, wx.ID_ANY, "Hide")
         self.Bind(wx.EVT_BUTTON, self.OnBExit, self.bExit)
         bsz.Add(self.bExit)
 
@@ -125,4 +124,4 @@ class ListDlg(wx.Dialog):
         self.DoClose()
 
     def DoClose(self):
-        self.Hide()  # self.dlgexit()
+        self.dlgHide()

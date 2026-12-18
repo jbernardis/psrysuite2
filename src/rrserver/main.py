@@ -1,7 +1,6 @@
 import os
 import requests
 import sys
-import traceback
 
 cmdFolder = os.getcwd()
 if cmdFolder not in sys.path:
@@ -114,6 +113,10 @@ class ServerMain:
 		self.snapshotLoaded = False
 		
 		self.cmdQ = queue.Queue()
+		self.intervalPending = False
+		self.delay = None
+		self.skipCount = 0
+		self.pause = 0
 
 		self.routeDefs = {}
 		self.CrossoverPoints = []
@@ -421,15 +424,16 @@ class ServerMain:
 			no I/O while pause is active
 			'''
 			self.pause -= 1
-			return 
-		
+			self.intervalPending = False
+			return
+
 		self.rr.OutIn()
-		# self.rr.ResyncBlockStatus()
-		# self.rr.ResyncRoutesInStatus()
 
 		if self.firstInterval:
 			self.rr.DelayedStartup()
 			self.firstInterval = False
+
+		self.intervalPending = False
 
 	def DoSigLever(self, cmd):
 		p = {tag: cmd[tag][0] for tag in cmd if tag != "cmd"}
@@ -1680,18 +1684,31 @@ class ServerMain:
 	def Shutdown(self):
 		logging.info("shutdown requested")
 		self.forever = False
-		logging.info("self.forever has been set to %s" % self.forever)
 
-	def AtInterval(self):
+	def AtInterval(self):  # thread context
 		if self.forever:
-			threading.Timer(self.busInterval, self.AtInterval).start()
+			interval = self.busInterval
 			if self.delay is None or self.delay <= 0:
-				self.cmdQ.put({"cmd": ["interval"]})
+				# Skip this interval if we are still processing the last interval command unless we have
+				# skipped too many intervals in which case we force out the interval command
+				if not self.intervalPending or self.skipCount > 999:
+					self.cmdQ.put({"cmd": ["interval"]})
+					self.intervalPending = True
+					if self.skipCount != 0:
+						logging.debug("%d intervals skipped" % self.skipCount)
+					self.skipCount = 0
+				else:
+					interval = self.busInterval / 2  # Don't wait the full interval if we are skipping this interval
+					self.skipCount += 1
+
 			elif self.delay > 0:
 				self.delay -= 1
 				if self.delay <= 0:
 					self.delay = None
 					self.cmdQ.put({"cmd": ["delayedstartup"]})
+
+			threading.Timer(interval, self.AtInterval).start()
+
 		else:
 			logging.debug("At interval - forever is false - not starting a new timer")
 					
@@ -1700,6 +1717,7 @@ class ServerMain:
 		self.forever = True
 		self.delay = 5  # wait 5 cycles before delayed startup
 		self.pause = 0
+		self.intervalPending = False
 		self.AtInterval()
 
 		while self.forever:
