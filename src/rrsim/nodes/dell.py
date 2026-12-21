@@ -17,8 +17,8 @@ class Dell(NodeDlg):
 		]
 
 		self.DwarfSignals = [
-			["D6RA", [[1, 6]]],
-			["D6RB", [[1, 7]]],
+			["D6RA", [[0, 6]]],
+			["D6RB", [[0, 7]]],
 		]
 
 		self.Indicators = [
@@ -83,6 +83,10 @@ class Dell(NodeDlg):
 		vsz = wx.BoxSizer(wx.VERTICAL)
 		vsz.AddSpacer(5)
 
+		box = self.OBytesBox()
+		vsz.Add(box)
+		vsz.AddSpacer(5)
+
 		box = self.SignalBox()
 		vsz.Add(box)
 		vsz.AddSpacer(5)
@@ -100,6 +104,10 @@ class Dell(NodeDlg):
 		vsz.AddSpacer(5)
 
 		box = self.IndicatorBox()
+		vsz.Add(box)
+		vsz.AddSpacer(5)
+
+		box = self.IBytesBox()
 		vsz.Add(box)
 		vsz.AddSpacer(5)
 

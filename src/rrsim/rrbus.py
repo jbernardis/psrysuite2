@@ -179,6 +179,7 @@ class NodeIO:
 		self.bus = bus
 
 		self.ibytes = [b"\x00" for _ in range(nbytes)]
+		self.lastibytes = None
 		self.obytes = [b"\x00" for _ in range(nbytes)]
 
 	def SetBus(self, bus):
@@ -238,7 +239,13 @@ class NodeIO:
 					changedBits.append([bx, bi, v])
 				self.obytes[bx] = onb[bx]
 
-		return [changedBits, self.obytes]
+		if self.lastibytes is None or self.ibytes != self.lastibytes:
+			ib = self.ibytes
+			self.lastibytes = [i for i in self.ibytes]
+		else:
+			ib = []
+
+		return [changedBits, self.obytes, ib]
 
 	def GetChangedBits(self, old, new):
 		result = []
@@ -415,9 +422,12 @@ class RailroadBus(threading.Thread):
 				continue
 
 			if rv is not None:
-				cb, ob = rv
+				cb, ob, ib = rv
 				if len(cb) > 0:
 					cmd = {"updatebits": {"address": addr, "obytes": [b for b in ob], "bits": cb}}
 					self.parent.UpdateBits(cmd)
+				if len(ib) != 0:
+					cmd = {"updateibytes": {"address": addr, "ibytes": [b for b in ib]}}
+					self.parent.UpdateInputBytes(cmd)
 
 		logging.info("railroad bus thread exiting")

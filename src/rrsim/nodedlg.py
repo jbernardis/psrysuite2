@@ -33,6 +33,16 @@ from rrsim.rrwidget import HighSignal, SlowSignal, DwarfSignal, OccupancyIndicat
 	StopRelay, BreakerIndicator, Indicator, SwitchPosition, Breaker, BlockOccupancy, SignalIndicator, Toggle, \
 	SignalLever, RouteSelection, Button, HandSwitchLever
 
+from rrsim.coloredpanel import ColoredPanel
+
+
+def ToOBits(b):
+	return "{:08b}".format(b)[::-1]
+
+
+def ToIBits(b):
+	return "{:08b}".format(b)
+
 
 class NodeDlg(wx.Dialog):
 	def __init__(self, parent, rrbus, name, address, nbytes, images):
@@ -48,6 +58,8 @@ class NodeDlg(wx.Dialog):
 		self.Bind(wx.EVT_CLOSE, self.onClose)
 
 		self.SetBackgroundColour(wx.Colour(196, 196, 196))
+		self.tcOBytesValues = None
+		self.tcIBytesValues = None
 
 		self.HighSignals = []
 		self.DwarfSignals = []
@@ -94,6 +106,7 @@ class NodeDlg(wx.Dialog):
 	def GetSignals(self):
 		signals = []
 		siginds = []
+		siglevers = []
 
 		for name in [s[0] for s in self.HighSignals]:
 			signals.append(name)
@@ -106,9 +119,13 @@ class NodeDlg(wx.Dialog):
 
 		for name in [s[0] for s in self.SignalIndicators]:
 			siginds.append(name)
-
 		siginds.sort()
-		return signals, siginds
+
+		for name in [s[0] for s in self.SignalLevers]:
+			siglevers.append(name)
+		siglevers.sort()
+
+		return signals, siginds, siglevers
 
 	def SignalBox(self):
 		box = wx.StaticBox(self, wx.ID_ANY, "Signals")
@@ -199,6 +216,27 @@ class NodeDlg(wx.Dialog):
 		box.SetSizer(bsizer)
 		return box
 
+	def GetHandSwitches(self):
+		levers = []
+		inds = []
+		revinds = []
+		locks = []
+
+		for name in [s[0] for s in self.HandSwitchLocks]:
+			locks.append(name)
+		locks.sort()
+
+		for name in [s[0] for s in self.HandSwitchIndicators]:
+			inds.append(name)
+		inds.sort()
+
+		for name in [s[0] for s in self.HandSwitchReversedIndicators]:
+			revinds.append(name)
+		revinds.sort()
+
+		levers = sorted(list(self.HandSwitchLevers.keys()))
+		return levers, locks, inds, revinds
+
 	def HandSwitchIndicatorBox(self, lbl=None):
 		box = wx.StaticBox(self, wx.ID_ANY, "Hand Switch Indicators" if lbl is None else lbl)
 		topBorder, otherBorder = box.GetBordersForSizer()
@@ -255,13 +293,18 @@ class NodeDlg(wx.Dialog):
 	def GetTurnouts(self):
 		positions = []
 		controls = []
+		locks = []
 
 		for name in [s[0] for s in self.SwitchControls]:
 			controls.append(name)
 		controls.sort()
 
+		for name in [s[0] for s in self.SwitchLocks]:
+			locks.append(name)
+		locks.sort()
+
 		positions = sorted(list(self.SwitchPositions.keys()))
-		return controls, positions
+		return controls, positions, locks
 
 	def StopRelayBox(self):
 		box = wx.StaticBox(self, wx.ID_ANY, "Stop Relays")
@@ -283,6 +326,14 @@ class NodeDlg(wx.Dialog):
 		bsizer.Add(hsz)
 		box.SetSizer(bsizer)
 		return box
+
+	def GetStopRelays(self):
+		relays = []
+		for name in [s[0] for s in self.StopRelays]:
+			relays.append(name)
+		relays.sort()
+
+		return relays
 
 	def SignalIndBox(self):
 		box = wx.StaticBox(self, wx.ID_ANY, "Signal Indicators")
@@ -573,6 +624,12 @@ class NodeDlg(wx.Dialog):
 	def NewMessage(self):
 		pass
 
+	def UpdateIBytes(self, ibytes):
+		if self.tcIBytesValues is not None:
+			# bv = ["0x%02x " % int.from_bytes(v, signed=False) for v in ibytes]
+			bv = [ToIBits(int.from_bytes(v, signed=False)) for v in ibytes]
+			self.tcIBytesValues.SetLabel("  ".join(bv))
+
 	def UpdateBits(self, obytes, changedBits):
 		self.obytes = [b for b in obytes]
 		self.NewMessage()
@@ -588,6 +645,58 @@ class NodeDlg(wx.Dialog):
 			biv = (by, bi, val)
 			if biv in self.TriggeredActions:
 				self.parent.PerformTriggeredAction(self.TriggeredActions[biv])
+
+		if self.tcOBytesValues is not None:
+			#bv = ["0x%02x " % int.from_bytes(v, signed=False) for v in self.obytes]
+			bv = [ToOBits(int.from_bytes(v, signed=False)) for v in self.obytes]
+			self.tcOBytesValues.SetLabel("  ".join(bv))
+
+	def OBytesBox(self):
+		box = wx.StaticBox(self, wx.ID_ANY, "Output Bytes")
+		vsz = wx.StaticBoxSizer(box, wx.VERTICAL)
+
+		hsz = wx.BoxSizer(wx.HORIZONTAL)
+		b1 = self.Bar(box, size=wx.Size((15-self.nbytes) * 12, 10), colour=wx.Colour(0, 24, 207))
+		b2 = self.Bar(box, size=wx.Size((15-self.nbytes) * 12, 10), colour=wx.Colour(0, 24, 207))
+
+		hsz.AddSpacer(5)
+		hsz.Add(b1)
+		hsz.AddSpacer(5)
+		self.tcOBytesValues = wx.StaticText(box, wx.ID_ANY, "0000 0000   "*self.nbytes)
+		hsz.Add(self.tcOBytesValues)
+		hsz.Add(b2)
+
+		vsz.AddSpacer(5)
+		vsz.Add(hsz)
+		return vsz
+
+	def Bar(self, parent, size=wx.Size(200, 10), colour=wx.Colour(255, 0, 255)):
+		p = wx.Panel(parent, wx.ID_ANY, size=size)
+		psz = wx.BoxSizer(wx.VERTICAL)
+		r = ColoredPanel(p, colour)
+		psz.Add(r, 1, wx.EXPAND | wx.TOP, 2)
+		p.SetSizer(psz)
+		return p
+
+	def IBytesBox(self):
+		box = wx.StaticBox(self, wx.ID_ANY, "Input Bytes")
+		vsz = wx.StaticBoxSizer(box, wx.VERTICAL)
+
+		hsz = wx.BoxSizer(wx.HORIZONTAL)
+		b1 = self.Bar(box, size=wx.Size((15-self.nbytes) * 12, 10), colour=wx.Colour(48, 125, 24))
+		b2 = self.Bar(box, size=wx.Size((15-self.nbytes) * 12, 10), colour=wx.Colour(48, 125, 24))
+
+		hsz.AddSpacer(5)
+		hsz.Add(b1)
+		hsz.AddSpacer(5)
+
+		self.tcIBytesValues = wx.StaticText(box, wx.ID_ANY, "0000 0000   "*self.nbytes)
+		hsz.Add(self.tcIBytesValues)
+		hsz.Add(b2)
+
+		vsz.AddSpacer(5)
+		vsz.Add(hsz)
+		return vsz
 
 	def PerformAction(self, by, bi, val):
 		if (by, bi) in self.actionsMap:

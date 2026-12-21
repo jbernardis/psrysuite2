@@ -144,6 +144,10 @@ class NassauNX(NodeDlg):
 		vsz = wx.BoxSizer(wx.VERTICAL)
 		vsz.AddSpacer(5)
 
+		box = self.OBytesBox()
+		vsz.Add(box)
+		vsz.AddSpacer(5)
+
 		box = wx.StaticBox(self, wx.ID_ANY, "Buttons")
 		topBorder, otherBorder = box.GetBordersForSizer()
 		bsizer = wx.BoxSizer(wx.VERTICAL)

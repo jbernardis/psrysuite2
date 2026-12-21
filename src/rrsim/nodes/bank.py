@@ -95,31 +95,49 @@ class Bank(NodeDlg):
 		vsz = wx.BoxSizer(wx.VERTICAL)
 		vsz.AddSpacer(5)
 
+		box = self.OBytesBox()
+		vsz.Add(box)
+		vsz.AddSpacer(5)
+
 		box = self.SignalBox()
 		vsz.Add(box)
 		vsz.AddSpacer(5)
 
-		box = self.OccupancyIndBox()
-		vsz.Add(box)
-		vsz.AddSpacer(5)
+		hsz = wx.BoxSizer(wx.HORIZONTAL)
 
 		box = self.SwitchControlBox()
-		vsz.Add(box)
-		vsz.AddSpacer(5)
+		hsz.Add(box)
+		hsz.AddSpacer(15)
 
 		box = self.HandSwitchLockBox()
-		vsz.Add(box)
-		vsz.AddSpacer(5)
+		hsz.Add(box)
+		hsz.AddSpacer(15)
 
 		box = self.StopRelayBox()
-		vsz.Add(box)
+		hsz.Add(box)
+		hsz.AddSpacer(5)
+
+		vsz.Add(hsz)
 		vsz.AddSpacer(5)
+
+		hsz = wx.BoxSizer(wx.HORIZONTAL)
+
+		box = self.OccupancyIndBox()
+		hsz.Add(box)
+		hsz.AddSpacer(15)
 
 		box = self.BreakerIndBox()
-		vsz.Add(box)
+		hsz.Add(box)
+		hsz.AddSpacer(15)
+
+		box = self.IndicatorBox(lbl="Other Indicators")
+		hsz.Add(box)
+		hsz.AddSpacer(5)
+
+		vsz.Add(hsz)
 		vsz.AddSpacer(5)
 
-		box = self.IndicatorBox()
+		box = self.IBytesBox()
 		vsz.Add(box)
 		vsz.AddSpacer(5)
 

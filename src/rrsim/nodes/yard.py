@@ -105,6 +105,9 @@ class Yard(NodeDlg):
 		self.SetBackgroundColour(wx.Colour(196, 196, 196))
 
 		vsz = wx.BoxSizer(wx.VERTICAL)
+
+		box = self.OBytesBox()
+		vsz.Add(box)
 		vsz.AddSpacer(5)
 
 		box = self.SignalBox()
@@ -115,15 +118,24 @@ class Yard(NodeDlg):
 		vsz.Add(box)
 		vsz.AddSpacer(5)
 
+		hsz = wx.BoxSizer(wx.HORIZONTAL)
+
 		box = self.BreakerIndBox()
-		vsz.Add(box)
-		vsz.AddSpacer(5)
+		hsz.Add(box)
+		hsz.AddSpacer(15)
 
 		box = self.OccupancyIndBox()
-		vsz.Add(box)
+		hsz.Add(box)
+		hsz.AddSpacer(5)
+
+		vsz.Add(hsz)
 		vsz.AddSpacer(5)
 
 		box = self.SwitchLockBox()
+		vsz.Add(box)
+		vsz.AddSpacer(5)
+
+		box = self.IBytesBox()
 		vsz.Add(box)
 		vsz.AddSpacer(5)
 

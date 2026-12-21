@@ -76,6 +76,10 @@ class Cliveden(NodeDlg):
 		vsz = wx.BoxSizer(wx.VERTICAL)
 		vsz.AddSpacer(5)
 
+		box = self.OBytesBox()
+		vsz.Add(box)
+		vsz.AddSpacer(5)
+
 		box = self.SignalBox()
 		vsz.Add(box)
 		vsz.AddSpacer(5)
@@ -89,6 +93,10 @@ class Cliveden(NodeDlg):
 		vsz.AddSpacer(5)
 
 		box = self.StopRelayBox()
+		vsz.Add(box)
+		vsz.AddSpacer(5)
+
+		box = self.IBytesBox()
 		vsz.Add(box)
 		vsz.AddSpacer(5)
 

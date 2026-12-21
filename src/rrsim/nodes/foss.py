@@ -50,6 +50,10 @@ class Foss(NodeDlg):
 		vsz = wx.BoxSizer(wx.VERTICAL)
 		vsz.AddSpacer(5)
 
+		box = self.OBytesBox()
+		vsz.Add(box)
+		vsz.AddSpacer(5)
+
 		box = self.SignalBox()
 		vsz.Add(box)
 		vsz.AddSpacer(5)
@@ -59,6 +63,10 @@ class Foss(NodeDlg):
 		vsz.AddSpacer(5)
 
 		box = self.IndicatorBox()
+		vsz.Add(box)
+		vsz.AddSpacer(5)
+
+		box = self.IBytesBox()
 		vsz.Add(box)
 		vsz.AddSpacer(5)
 

@@ -129,6 +129,10 @@ class Cliff(NodeDlg):
 		vsz = wx.BoxSizer(wx.VERTICAL)
 		vsz.AddSpacer(5)
 
+		box = self.OBytesBox()
+		vsz.Add(box)
+		vsz.AddSpacer(5)
+
 		box = self.SignalIndBox()
 		vsz.Add(box)
 		vsz.AddSpacer(5)
@@ -150,6 +154,10 @@ class Cliff(NodeDlg):
 		vsz.AddSpacer(5)
 
 		box = self.HandSwitchRevIndBox()
+		vsz.Add(box)
+		vsz.AddSpacer(5)
+
+		box = self.IBytesBox()
 		vsz.Add(box)
 		vsz.AddSpacer(5)
 

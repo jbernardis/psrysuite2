@@ -11,6 +11,7 @@ lfn = os.path.join(os.getcwd(), "logs", "rrserver.log")
 import logging
 import logging.handlers
 from dispatcher.settings import Settings
+import time
 should_roll_over = os.path.isfile(lfn)
 
 settings = Settings()
@@ -117,6 +118,7 @@ class ServerMain:
 		self.delay = None
 		self.skipCount = 0
 		self.pause = 0
+		self.lastInterval = None
 
 		self.routeDefs = {}
 		self.CrossoverPoints = []
@@ -1694,8 +1696,8 @@ class ServerMain:
 				if not self.intervalPending or self.skipCount > 999:
 					self.cmdQ.put({"cmd": ["interval"]})
 					self.intervalPending = True
-					if self.skipCount != 0:
-						logging.debug("%d intervals skipped" % self.skipCount)
+					# if self.skipCount != 0:
+					# 	logging.debug("%d intervals skipped" % self.skipCount)
 					self.skipCount = 0
 				else:
 					interval = self.busInterval / 2  # Don't wait the full interval if we are skipping this interval
@@ -1731,6 +1733,7 @@ class ServerMain:
 			# 	cmd = self.cmdQ.get(block=True, timeout=None)
 			#
 			# 	self.ProcessCommand(cmd)
+			# 	logging.debug("back from process command: %s" % str(cmd))
 			# 	self.cmdQ.task_done()
 			#
 			# except Exception as e:

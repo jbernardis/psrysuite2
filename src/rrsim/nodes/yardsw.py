@@ -97,6 +97,10 @@ class YardSW(NodeDlg):
 		vsz = wx.BoxSizer(wx.VERTICAL)
 		vsz.AddSpacer(5)
 
+		box = self.OBytesBox()
+		vsz.Add(box)
+		vsz.AddSpacer(5)
+
 		box = self.SwitchControlBox()
 		vsz.Add(box)
 		vsz.AddSpacer(5)
