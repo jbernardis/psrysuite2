@@ -155,24 +155,34 @@ class NassauW(NodeDlg):
 		vsz.Add(box)
 		vsz.AddSpacer(5)
 
+		hsz = wx.BoxSizer(wx.HORIZONTAL)
+
 		box = self.SignalIndBox()
-		vsz.Add(box)
-		vsz.AddSpacer(5)
+		hsz.Add(box)
+		hsz.AddSpacer(5)
 
 		box = self.SwitchControlBox()
-		vsz.Add(box)
+		hsz.Add(box)
+		hsz.AddSpacer(5)
+
+		vsz.Add(hsz)
 		vsz.AddSpacer(5)
+
+		hsz = wx.BoxSizer(wx.HORIZONTAL)
 
 		box = self.BreakerIndBox()
-		vsz.Add(box)
-		vsz.AddSpacer(5)
+		hsz.Add(box)
+		hsz.AddSpacer(15)
 
-		box = self.IndicatorBox()
-		vsz.Add(box)
-		vsz.AddSpacer(5)
+		box = self.IndicatorBox(lbl="Other Indicators")
+		hsz.Add(box)
+		hsz.AddSpacer(15)
 
 		box = self.SwitchLockBox()
-		vsz.Add(box)
+		hsz.Add(box)
+		hsz.AddSpacer(5)
+
+		vsz.Add(hsz)
 		vsz.AddSpacer(5)
 
 		box = self.IBytesBox()
@@ -191,16 +201,21 @@ class NassauW(NodeDlg):
 		vsz.Add(box)
 		vsz.AddSpacer(5)
 
+		hsz = wx.BoxSizer(wx.HORIZONTAL)
+
 		box = self.RouteSelectionBox()
-		vsz.Add(box)
-		vsz.AddSpacer(5)
+		hsz.Add(box)
+		hsz.AddSpacer(15)
 
 		box = self.SignalLeverBox()
-		vsz.Add(box)
-		vsz.AddSpacer(5)
+		hsz.Add(box)
+		hsz.AddSpacer(15)
 
-		box = self.ToggleBox(lbl="Miscellaneous")
-		vsz.Add(box)
+		box = self.ToggleBox()
+		hsz.Add(box)
+		hsz.AddSpacer(5)
+
+		vsz.Add(hsz)
 		vsz.AddSpacer(5)
 
 		hsz = wx.BoxSizer(wx.HORIZONTAL)

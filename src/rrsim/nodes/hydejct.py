@@ -62,7 +62,6 @@ class HydeJct(NodeDlg):
 			(2, 4, 1): [[self.address, 0, 4, 0], [self.address, 0, 5, 1]],
 		}
 
-
 		vsz = wx.BoxSizer(wx.VERTICAL)
 		vsz.AddSpacer(5)
 
@@ -74,16 +73,17 @@ class HydeJct(NodeDlg):
 		vsz.Add(box)
 		vsz.AddSpacer(5)
 
-		box = self.OccupancyIndBox()
-		vsz.Add(box)
-		vsz.AddSpacer(5)
+		hsz = wx.BoxSizer(wx.HORIZONTAL)
 
 		box = self.StopRelayBox()
-		vsz.Add(box)
-		vsz.AddSpacer(5)
+		hsz.Add(box)
+		hsz.AddSpacer(15)
 
 		box = self.SwitchControlBox()
-		vsz.Add(box)
+		hsz.Add(box)
+		hsz.AddSpacer(5)
+
+		vsz.Add(hsz)
 		vsz.AddSpacer(5)
 
 		box = self.IBytesBox()

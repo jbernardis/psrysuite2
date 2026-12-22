@@ -7,6 +7,10 @@ Add to rrsim:
         Misc/toggles, indicators
    train control - status, movement(forward, reverse, bring up rear)
    standard directory for scripts
+   consolidation on nodes:
+        port a
+        port b
+        nassau west
 
 
 

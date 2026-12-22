@@ -502,18 +502,24 @@ class NodeDlg(wx.Dialog):
 		self.SendRouteSelectionValue(gname, ix)
 		return True
 
-	def BlockOccupancyBox(self):
+	def BlockOccupancyBox(self, linemax=999):
 		box = wx.StaticBox(self, wx.ID_ANY, "Block Occupancy")
 		topBorder, otherBorder = box.GetBordersForSizer()
 		bsizer = wx.BoxSizer(wx.VERTICAL)
 		bsizer.AddSpacer(topBorder)
 
+		linect = 0
 		hsz = wx.BoxSizer(wx.HORIZONTAL)
 
 		for name in self.BlockOccupancies.keys():
 			hs = BlockOccupancy(box, self, name, self.images)
 
 			hsz.Add(hs)
+			linect += 1
+			if linect >= linemax:
+				linect = 0
+				bsizer.Add(hsz)
+				hsz = wx.BoxSizer(wx.HORIZONTAL)
 			self.BlockOccupancyWidgetMap[name] = hs
 
 		bsizer.Add(hsz)

@@ -84,16 +84,21 @@ class Cliveden(NodeDlg):
 		vsz.Add(box)
 		vsz.AddSpacer(5)
 
+		hsz = wx.BoxSizer(wx.HORIZONTAL)
+
 		box = self.SwitchControlBox()
-		vsz.Add(box)
-		vsz.AddSpacer(5)
+		hsz.Add(box)
+		hsz.AddSpacer(15)
 
 		box = self.HandSwitchLockBox()
-		vsz.Add(box)
-		vsz.AddSpacer(5)
+		hsz.Add(box)
+		hsz.AddSpacer(15)
 
 		box = self.StopRelayBox()
-		vsz.Add(box)
+		hsz.Add(box)
+		hsz.AddSpacer(5)
+
+		vsz.Add(hsz)
 		vsz.AddSpacer(5)
 
 		box = self.IBytesBox()

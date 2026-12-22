@@ -120,35 +120,24 @@ class PortB(NodeDlg):
 		vsz.Add(box)
 		vsz.AddSpacer(5)
 
-		box = self.SignalBox()
-		vsz.Add(box)
-		vsz.AddSpacer(5)
-
-		box = self.SignalIndBox()
-		vsz.Add(box)
-		vsz.AddSpacer(5)
-
 		hsz = wx.BoxSizer(wx.HORIZONTAL)
 
-		box = self.HandSwitchIndicatorBox()
+		box = self.SignalBox()
+		hsz.Add(box)
+		hsz.AddSpacer(15)
+
+		box = self.SignalIndBox()
 		hsz.Add(box)
 		hsz.AddSpacer(5)
-
-		box = self.OccupancyIndBox()
-		hsz.Add(box)
-		hsz.AddSpacer(5)
-
-		box = self.BreakerIndBox()
-		hsz.Add(box)
 
 		vsz.Add(hsz)
 		vsz.AddSpacer(5)
 
-		box = self.StopRelayBox()
-		vsz.Add(box)
-		vsz.AddSpacer(5)
-
 		hsz = wx.BoxSizer(wx.HORIZONTAL)
+
+		box = self.StopRelayBox()
+		hsz.Add(box)
+		hsz.AddSpacer(15)
 
 		box = self.SwitchLockBox()
 		hsz.Add(box)
@@ -160,8 +149,25 @@ class PortB(NodeDlg):
 		vsz.Add(hsz)
 		vsz.AddSpacer(5)
 
-		box = self.IndicatorBox()
-		vsz.Add(box)
+		hsz = wx.BoxSizer(wx.HORIZONTAL)
+
+		box = self.HandSwitchIndicatorBox()
+		hsz.Add(box)
+		hsz.AddSpacer(15)
+
+		box = self.OccupancyIndBox()
+		hsz.Add(box)
+		hsz.AddSpacer(15)
+
+		box = self.BreakerIndBox()
+		hsz.Add(box)
+		hsz.AddSpacer(15)
+
+		box = self.IndicatorBox(lbl="Other Indicators")
+		hsz.Add(box)
+		hsz.AddSpacer(5)
+
+		vsz.Add(hsz)
 		vsz.AddSpacer(5)
 
 		box = self.IBytesBox()
@@ -172,20 +178,25 @@ class PortB(NodeDlg):
 		vsz.Add(box)
 		vsz.AddSpacer(5)
 
-		box = self.BlockOccupancyBox()
+		box = self.BlockOccupancyBox(linemax=9)
 		vsz.Add(box)
 		vsz.AddSpacer(5)
+
+		hsz = wx.BoxSizer(wx.HORIZONTAL)
 
 		box = self.SignalLeverBox()
-		vsz.Add(box)
-		vsz.AddSpacer(5)
+		hsz.Add(box)
+		hsz.AddSpacer(15)
 
 		box = self.HandSwitchLeverBox()
-		vsz.Add(box)
-		vsz.AddSpacer(5)
+		hsz.Add(box)
+		hsz.AddSpacer(15)
 
 		box = self.ToggleBox()
-		vsz.Add(box)
+		hsz.Add(box)
+		hsz.AddSpacer(5)
+
+		vsz.Add(hsz)
 		vsz.AddSpacer(5)
 
 		hsz = wx.BoxSizer(wx.HORIZONTAL)

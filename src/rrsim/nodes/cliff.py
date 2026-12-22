@@ -141,20 +141,30 @@ class Cliff(NodeDlg):
 		vsz.Add(box)
 		vsz.AddSpacer(5)
 
+		hsz = wx.BoxSizer(wx.HORIZONTAL)
+
 		box = self.OccupancyIndBox()
-		vsz.Add(box)
-		vsz.AddSpacer(5)
+		hsz.Add(box)
+		hsz.AddSpacer(5)
 
 		box = self.BreakerIndBox()
-		vsz.Add(box)
+		hsz.Add(box)
+		hsz.AddSpacer(5)
+
+		vsz.Add(hsz)
 		vsz.AddSpacer(5)
+
+		hsz = wx.BoxSizer(wx.HORIZONTAL)
 
 		box = self.SwitchLockBox()
-		vsz.Add(box)
-		vsz.AddSpacer(5)
+		hsz.Add(box)
+		hsz.AddSpacer(15)
 
 		box = self.HandSwitchRevIndBox()
-		vsz.Add(box)
+		hsz.Add(box)
+		hsz.AddSpacer(5)
+
+		vsz.Add(hsz)
 		vsz.AddSpacer(5)
 
 		box = self.IBytesBox()
@@ -173,12 +183,17 @@ class Cliff(NodeDlg):
 		vsz.Add(box)
 		vsz.AddSpacer(5)
 
+		hsz = wx.BoxSizer(wx.HORIZONTAL)
+
 		box = self.HandSwitchLeverBox()
-		vsz.Add(box)
-		vsz.AddSpacer(5)
+		hsz.Add(box)
+		hsz.AddSpacer(15)
 
 		box = self.ToggleBox()
-		vsz.Add(box)
+		hsz.Add(box)
+		hsz.AddSpacer(5)
+
+		vsz.Add(hsz)
 		vsz.AddSpacer(5)
 
 		hsz = wx.BoxSizer(wx.HORIZONTAL)

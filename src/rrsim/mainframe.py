@@ -39,6 +39,7 @@ from rrsim.nodes.parsonsjct import ParsonsJct
 from rrsim.nodes.portb import PortB
 from rrsim.nodes.porta import PortA
 from rrsim.listdlg import ListDlg
+from rrsim.rrserver import RRServer
 
 (UpdateBitsEvent, EVT_UPDATEBITS) = wx.lib.newevent.NewEvent()
 (UpdateIBytesEvent, EVT_UPDATEIBYTES) = wx.lib.newevent.NewEvent()
@@ -51,6 +52,8 @@ class Settings:
 		self.PerformTriggeredActions = True
 		self.AutoConnect = False
 		self.Port = None
+		self.ServerAddr = "192.168.68.81"
+		self.ServerPort = 9000
 		"""
 		process the command line next and override the settings file with the options seen there
 		"""
@@ -108,6 +111,9 @@ class RRSimFrame(wx.Frame):
 
 		self.settings = Settings()
 		self.connected = False
+
+		self.rrserver = RRServer()
+		self.rrserver.SetServerAddress(self.settings.ServerAddr, self.settings.ServerPort)
 
 		self.record = False
 
@@ -727,6 +733,10 @@ class RRSimFrame(wx.Frame):
 		self.dlgRecord.AddItem(cmd)
 
 	def OnRecord(self, _):
+		j = self.rrserver.Get("activetrains", {})
+		print(json.dumps(j, indent=2))
+		j = self.rrserver.Get("blockadjacency", {})
+		print(json.dumps(j, indent=2))
 		if self.record:
 			self.record = False
 			self.bRecord.SetLabel("Start")

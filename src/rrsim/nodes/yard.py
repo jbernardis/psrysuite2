@@ -139,15 +139,20 @@ class Yard(NodeDlg):
 		vsz.Add(box)
 		vsz.AddSpacer(5)
 
+		hsz = wx.BoxSizer(wx.HORIZONTAL)
+
 		box = self.SwitchPositionBox()
-		vsz.Add(box)
+		hsz.Add(box)
+		hsz.AddSpacer(15)
+
+		box = self.RouteSelectionBox()
+		hsz.Add(box)
+		hsz.AddSpacer(5)
+
+		vsz.Add(hsz)
 		vsz.AddSpacer(5)
 
 		box = self.BlockOccupancyBox()
-		vsz.Add(box)
-		vsz.AddSpacer(5)
-
-		box = self.RouteSelectionBox()
 		vsz.Add(box)
 		vsz.AddSpacer(5)
 
@@ -155,7 +160,7 @@ class Yard(NodeDlg):
 		vsz.Add(box)
 		vsz.AddSpacer(5)
 
-		box = self.ToggleBox(lbl="Miscellaneous")
+		box = self.ToggleBox()
 		vsz.Add(box)
 		vsz.AddSpacer(5)
 
