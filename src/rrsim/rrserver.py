@@ -25,16 +25,16 @@ class RRServer(object):
 			r = requests.get(self.ipAddr + "/" + cmd, params=parms, timeout=4.0)
 		except requests.exceptions.ConnectionError:
 			logging.error("Unable to send get request is rr server running?")
-			return None
+			return {}
 		
 		if r.status_code >= 400:
 			logging.error("HTTP Error %d" % r.status_code)
-			return None
+			return {}
 		
 		try:
 			return r.json()
 		except json.JSONDecodeError:
-			return r.text
+			return {}
 				
 	def Post(self, fn, directory,  data):
 		headers = {

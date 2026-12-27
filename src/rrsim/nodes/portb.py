@@ -1,6 +1,7 @@
 import wx
 
 from rrsim.nodedlg import NodeDlg
+from rrsim.blocknamemap import BlockNameMap
 
 
 class PortB(NodeDlg):
@@ -81,16 +82,16 @@ class PortB(NodeDlg):
 		self.BlockOccupancies = {
 			"P40": [[1, 6]],
 			"P40.E": [[1, 7]],
-			"South Jct OS 1": [[2, 1]],
-			"South Jct OS 2": [[2, 0]],
+			BlockNameMap["POSSJ1"]: [[2, 1]],
+			BlockNameMap["POSSJ2"]: [[2, 0]],
 			"P31.W": [[2, 2]],
 			"P31": [[2, 3]],
 			"P31.E": [[2, 4]],
 			"P32.W": [[2, 5]],
 			"P32": [[2, 6]],
 			"P32.E": [[2, 7]],
-			"Circus Jct OS 1": [[3, 1]],
-			"Circus Jct OS 2": [[3, 0]],
+			BlockNameMap["POSCJ1"]: [[3, 1]],
+			BlockNameMap["POSCJ2"]: [[3, 0]],
 			"P41.W": [[3, 2]],
 			"P41": [[3, 3]],
 			"P41.E": [[3, 4]],

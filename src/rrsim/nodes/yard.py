@@ -1,6 +1,7 @@
 import wx
 
 from rrsim.nodedlg import NodeDlg
+from rrsim.blocknamemap import BlockNameMap
 
 
 class Yard(NodeDlg):
@@ -66,8 +67,8 @@ class Yard(NodeDlg):
 			"Y83": [[4, 7]],
 			"Y84": [[5, 0]],
 			"Y87": [[5, 2]],
-			"WY OS E": [[4, 4]],
-			"WY OS W": [[5, 1]],
+			BlockNameMap["YOSWYE"]: [[4, 4]],
+			BlockNameMap["YOSWYW"]: [[5, 1]],
 		}
 
 		self.RouteGroups = {

@@ -1,6 +1,7 @@
 import wx
 
 from rrsim.nodedlg import NodeDlg
+from rrsim.blocknamemap import BlockNameMap
 
 
 class Krulish(NodeDlg):
@@ -48,9 +49,9 @@ class Krulish(NodeDlg):
 			"N20.W": [[1, 5]],
 			"N20": [[1, 6]],
 			"N20.E": [[1, 7]],
-			"Krulish OS W": [[2, 0]],
-			"Krulish OS M": [[2, 1]],
-			"Krulish OS E": [[2, 2]],
+			BlockNameMap["KOSW"]: [[2, 0]],
+			BlockNameMap["KOSM"]: [[2, 1]],
+			BlockNameMap["KOSE"]: [[2, 2]],
 		}
 
 		vsz = wx.BoxSizer(wx.VERTICAL)

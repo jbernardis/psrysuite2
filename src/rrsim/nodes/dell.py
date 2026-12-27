@@ -1,6 +1,7 @@
 import wx
 
 from rrsim.nodedlg import NodeDlg
+from rrsim.blocknamemap import BlockNameMap
 
 
 class Dell(NodeDlg):
@@ -61,8 +62,8 @@ class Dell(NodeDlg):
 			"D20.E": [[1, 5]],
 			"H23": [[1, 6]],
 			"H23.E": [[1, 7]],
-			"Valley Jct OS W": [[2, 0]],
-			"Valley Jct OS E": [[2, 1]],
+			BlockNameMap["DOSVJW"]: [[2, 0]],
+			BlockNameMap["DOSVJE"]: [[2, 1]],
 			"D11.W": [[2, 2]],
 			"D11A": [[2, 3]],
 			"D11B": [[2, 4]],

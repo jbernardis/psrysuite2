@@ -2,6 +2,7 @@ import wx
 
 from rrsim.nodedlg import NodeDlg
 from rrsim.rrwidget import SwitchControl
+from rrsim.blocknamemap import BlockNameMap
 
 
 class MySwitchControl(SwitchControl):
@@ -92,9 +93,9 @@ class Hyde(NodeDlg):
 		self.BlockOccupancies = {
 			"H21": [[2, 4]],
 			"H21.E": [[2, 5]],
-			"Hyde W OS W2": [[2, 6]],
-			"Hyde W OS W": [[2, 7]],
-			"Hyde W OS E": [[3, 0]],
+			BlockNameMap["HOSWW2"]: [[2, 6]],
+			BlockNameMap["HOSWW"]: [[2, 7]],
+			BlockNameMap["HOSWE"]: [[3, 0]],
 			"H31": [[3, 1]],
 			"H32": [[3, 2]],
 			"H33": [[3, 3]],
@@ -105,8 +106,8 @@ class Hyde(NodeDlg):
 			"H42": [[4, 0]],
 			"H41": [[4, 1]],
 			"H40": [[4, 2]],
-			"Hyde E OS W": [[4, 3]],
-			"Hyde E OS E": [[4, 4]],
+			BlockNameMap["HOSEW"]: [[4, 3]],
+			BlockNameMap["HOSEE"]: [[4, 4]],
 			"H13.W": [[4, 5]],
 			"H13": [[4, 6]],
 		}

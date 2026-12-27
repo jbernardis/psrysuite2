@@ -1,6 +1,7 @@
 import wx
 
 from rrsim.nodedlg import NodeDlg
+from rrsim.blocknamemap import BlockNameMap
 
 
 class PortA(NodeDlg):
@@ -101,12 +102,12 @@ class PortA(NodeDlg):
 			"P5": [[3, 4]],
 			"P6": [[3, 5]],
 			"P7": [[3, 6]],
-			"SP OS 1": [[3, 7]],
+			BlockNameMap["POSSP1"]: [[3, 7]],
 
-			"SP OS 2": [[4, 0]],
-			"SP OS 3": [[4, 1]],
-			"SP OS 4": [[4, 2]],
-			"SP OS 5": [[4, 3]],
+			BlockNameMap["POSSP2"]: [[4, 0]],
+			BlockNameMap["POSSP3"]: [[4, 1]],
+			BlockNameMap["POSSP4"]: [[4, 2]],
+			BlockNameMap["POSSP5"]: [[4, 3]],
 			"P10": [[4, 4]],
 			"P10.E": [[4, 5]],
 		}

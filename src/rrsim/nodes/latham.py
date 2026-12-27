@@ -1,6 +1,7 @@
 import wx
 
 from rrsim.nodedlg import NodeDlg
+from rrsim.blocknamemap import BlockNameMap
 
 
 class Latham(NodeDlg):
@@ -61,9 +62,9 @@ class Latham(NodeDlg):
 			"L21.E": [[2, 5]],
 			"P21": [[1, 4]],
 			"P21.E": [[1, 5]],
-			"Latham OS W": [[1, 6]],
-			"Latham OS M": [[1, 7]],
-			"Latham OS E": [[2, 0]],
+			BlockNameMap["LOSLAW"]: [[1, 6]],
+			BlockNameMap["LOSLAM"]: [[1, 7]],
+			BlockNameMap["LOSLAE"]: [[2, 0]],
 		}
 
 		self.Breakers = {

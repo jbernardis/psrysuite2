@@ -40,11 +40,13 @@ from rrsim.nodes.portb import PortB
 from rrsim.nodes.porta import PortA
 from rrsim.listdlg import ListDlg
 from rrsim.rrserver import RRServer
+from rrsim.trainsdlg import DlgTrains
 
 (UpdateBitsEvent, EVT_UPDATEBITS) = wx.lib.newevent.NewEvent()
 (UpdateIBytesEvent, EVT_UPDATEIBYTES) = wx.lib.newevent.NewEvent()
 
 BTNSZ = wx.Size(100, 40)
+
 
 
 class Settings:
@@ -82,6 +84,16 @@ class RRSimFrame(wx.Frame):
 		self.Bind(EVT_UPDATEBITS, self.OnUpdateBitsEvent)
 		self.Bind(EVT_UPDATEIBYTES, self.OnUpdateIBytesEvent)
 
+		self.dlgTrains = None
+		self.dlgExecProgress = None
+
+		self.script = []
+		self.idx = 0
+		self.scriptErrors = []
+		self.ecount = 0
+		self.scriptExecutionEnded = False
+
+
 		self.nodes = [
 			[Yard, "Yard", YARD, 6, wx.Point(100, 300)],
 			[Kale, "Kale", KALE, 3, wx.Point(100, 350)],
@@ -111,6 +123,8 @@ class RRSimFrame(wx.Frame):
 
 		self.settings = Settings()
 		self.connected = False
+
+		self.blockMap = {}
 
 		self.rrserver = RRServer()
 		self.rrserver.SetServerAddress(self.settings.ServerAddr, self.settings.ServerPort)
@@ -151,7 +165,10 @@ class RRSimFrame(wx.Frame):
 		self.bRecShow = wx.Button(self.bkg, wx.ID_ANY, "Show", pos=wx.Point(266, baseline+90),  size=BTNSZ)
 		self.Bind(wx.EVT_BUTTON, self.OnRecShow, self.bRecShow)
 
-		self.buttons = []
+		self.bTrains = wx.Button(self.bkg, wx.ID_ANY, "Trains", pos=wx.Point(30, 30), size=BTNSZ)
+		self.Bind(wx.EVT_BUTTON, self.OnBTrains, self.bTrains)
+
+		self.buttons = [self.bTrains]
 
 		for nclass, name, address, nbytes, loc in self.nodes:
 			dlg = nclass(self, self.rrBus, name, address, nbytes, self.images)
@@ -178,6 +195,8 @@ class RRSimFrame(wx.Frame):
 
 		self.dlgRecord = ListDlg(self, "Recorded Script", self.ScriptHide)
 		self.dlgRecord.Hide()
+
+		self.CreateTrainsDlg()
 
 	def SetUpMenu(self):
 		self.CreateStatusBar()
@@ -395,6 +414,7 @@ class RRSimFrame(wx.Frame):
 	def BlockMenu(self):
 		allblks = []
 		allinds = []
+		self.blockMap = {}
 		for nd in sorted(list(self.nodeNameMap.keys())):
 			dlg = self.nodeNameMap[nd]
 			blks, inds = dlg.GetBlocks()
@@ -402,6 +422,7 @@ class RRSimFrame(wx.Frame):
 			allblks.extend(b)
 			i = [[bn, dlg] for bn in inds]
 			allinds.extend(i)
+			self.blockMap.update({bn: dlg for bn in blks})
 
 		allblks.sort(key=lambda row: row[0])
 		menuBlks = wx.Menu()
@@ -610,14 +631,28 @@ class RRSimFrame(wx.Frame):
 		dlg.Show()
 		dlg.Raise()
 
-	def ExecuteScript(self, sdata):
+	def ExecuteScript(self, sname, sdata):
+		self.script = [s for s in sdata]
+		self.ecount = 0
+		self.scriptExecutionEnded = False
+		self.dlgExecProgress = ListDlg(self, "Script Execution: %s" % sname, self.HideExec, hidebuttons=True)
+		self.dlgExecProgress.Show()
+		self.ExecuteScriptAtLine(0)
+
+	def HideExec(self):
+		if self.scriptExecutionEnded:
+			self.dlgExecProgress.Destroy()
+
+	def ExecuteScriptAtLine(self, idx):
 		lastNode = None
-		errors = []
 		nd = None
-		ln = 0
-		for cstr in sdata:
-			ln += 1
-			c = cstr.strip()
+		self.idx = idx
+		while self.idx < len(self.script):
+			scrline = self.script[self.idx]
+			self.idx += 1
+			self.dlgExecProgress.AddItem("%2d:%s" % (self.idx, scrline.strip()))
+
+			c = scrline.strip()
 			if len(c) == 0:  # skip blank lines
 				continue
 
@@ -626,15 +661,29 @@ class RRSimFrame(wx.Frame):
 
 			terms = c.strip().split(":")
 			if len(terms) < 2:
-				errors.append("Line %d: Unable to parse" % ln)
+				self.ecount += 1
+				self.dlgExecProgress.AddItem("  ***** Unable to parse line")
 				continue
+
+			cmd = terms[0]
+			if cmd == "delay":
+				try:
+					millis = int(terms[1])
+				except ValueError:
+					self.ecount += 1
+					self.dlgExecProgress.AddItem("  ***** Unable to parse delay value - using 5000")
+					millis = 5000
+
+				wx.CallLater(millis, self.ExecuteScriptAtLine, self.idx)
+				return
 
 			nn, cmd = terms[0:2]
 			if nn != lastNode:
 				lastNode = nn
 				nd = self.nodeNameMap.get(nn, None)
 			if nd is None:
-				errors.append("Line %d: Unknown node: %s" % (ln, nn))
+				self.ecount += 1
+				self.dlgExecProgress.AddItem("  ***** Unknown node")
 				lastNode = None
 				continue
 
@@ -643,40 +692,48 @@ class RRSimFrame(wx.Frame):
 					sname = terms[2]
 					spos = terms[3]
 				except IndexError:
-					errors.append("Line %d: Unable to parse" % ln)
+					self.ecount += 1
+					self.dlgExecProgress.AddItem("  ***** Unable to parse")
 					continue
 				if not nd.SetSwitchPosition(sname, spos):
-					errors.append("Line %s: Unable to set position of %s:%s to %s" % (ln, nn, sname, spos))
+					self.ecount += 1
+					self.dlgExecProgress.AddItem("  ***** Unable to set position of %s:%s to %s" % (nn, sname, spos))
 
 			elif cmd == "occupy":
 				try:
 					bname = terms[2]
 					bflag = terms[3] == "1"
 				except IndexError:
-					errors.append("Line %d: Unable to parse" % ln)
+					self.ecount += 1
+					self.dlgExecProgress.AddItem("  ***** Unable to parse")
 					continue
 				if not nd.SetOccupancy(bname, bflag):
-					errors.append("Line %s: Unable to set occupancy of %s:%s to %s" % (ln, nn, bname, bflag))
+					self.ecount += 1
+					self.dlgExecProgress.AddItem("  ***** Unable to set occupancy of %s:%s to %s" % (nn, bname, bflag))
 
 			elif cmd == "breaker":
 				try:
 					bname = terms[2]
 					bflag = terms[3] == "1"
 				except IndexError:
-					errors.append("Line %d: Unable to parse" % ln)
+					self.ecount += 1
+					self.dlgExecProgress.AddItem("  ***** Unable to parse")
 					continue
 				if not nd.SetBreakerTriggered(bname, bflag):
-					errors.append("Line %s: Unable to set breaker %s:%s state to %s" % (ln, nn, bname, bflag))
+					self.ecount += 1
+					self.dlgExecProgress.AddItem("  ***** Unable to set breaker %s:%s state to %s" % (nn, bname, bflag))
 
 			elif cmd == "route":
 				try:
 					gname = terms[2]
 					rname = terms[3]
 				except IndexError:
-					errors.append("Line %d: Unable to parse" % ln)
+					self.ecount += 1
+					self.dlgExecProgress.AddItem("  ***** Unable to parse")
 					continue
 				if not nd.SetRoute(gname, rname):
-					errors.append("Line %s: Unable to set group %s to route %s" % (ln, gname, rname))
+					self.ecount += 1
+					self.dlgExecProgress.AddItem("  ***** Unable to set group %s to route %s" % (gname, rname))
 
 			elif cmd == "siglever":
 				try:
@@ -684,18 +741,25 @@ class RRSimFrame(wx.Frame):
 					position = terms[3]
 					callon = terms[4]
 				except IndexError:
-					errors.append("Line %d: Unable to parse" % ln)
+					self.ecount += 1
+					self.dlgExecProgress.AddItem("  ***** Unable to parse")
 					continue
 				if not nd.SetSignalLever(lname, position, callon):
-					errors.append("Line %s: Unable to set signal lever %s to %s:%s" % (ln, lname, position, callon))
+					self.ecount += 1
+					self.dlgExecProgress.AddItem("  ***** Unable to set signal lever %s to %s:%s" % (lname, position, callon))
 
 			else:
-				errors.append("Line %d: Unknown command: %s" % (ln, cmd))
+				self.ecount += 1
+				self.dlgExecProgress.AddItem("Unknown command")
 
-		if len(errors) > 0:
-			dlg = wx.MessageDialog(self, "\n".join(errors), "Errors in script", wx.OK | wx.ICON_ERROR)
-			dlg.ShowModal()
-			dlg.Destroy()
+		self.dlgExecProgress.AddItem("")
+		if self.ecount > 0:
+			self.dlgExecProgress.AddItem("Script execution ended with %d errors" % self.ecount)
+		else:
+			self.dlgExecProgress.AddItem("Script execution completed successfully")
+
+		self.dlgExecProgress.Raise()
+		self.scriptExecutionEnded = True
 
 	def OnMenuOpen(self, evt):
 		if not self.connected:
@@ -708,12 +772,13 @@ class RRSimFrame(wx.Frame):
 		path = None
 		dlg = wx.FileDialog(self,
 			message="Choose a script file",
-			defaultDir=os.getcwd(),
+			defaultDir=os.path.join(os.getcwd(), "rrsim", "scripts"),
 			defaultFile="",
 			wildcard=wildcard,
 			style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
 
 		rc = dlg.ShowModal()
+		path = ""
 		if rc == wx.ID_OK:
 			path = dlg.GetPath()
 
@@ -724,7 +789,7 @@ class RRSimFrame(wx.Frame):
 		with open(path, "r") as f:
 			lines = f.readlines()
 
-		self.ExecuteScript(lines)
+		self.ExecuteScript(os.path.basename(path), lines)
 
 	def Record(self, cmd):
 		if not self.record:
@@ -732,11 +797,32 @@ class RRSimFrame(wx.Frame):
 
 		self.dlgRecord.AddItem(cmd)
 
+	def CreateTrainsDlg(self):
+		self.dlgTrains = DlgTrains(self, self.rrserver, self.TrainsDlgCloser)
+		self.dlgTrains.Hide()
+
+	def OnBTrains(self, _):
+		if self.dlgTrains.DoRefresh():
+			self.dlgTrains.Raise()
+			self.dlgTrains.Show()
+		else:
+			dlg = wx.MessageDialog(self, "No Train Data Returned.\nIs the server running?", "Error", style=wx.OK|wx.ICON_INFORMATION)
+			dlg.ShowModal()
+			dlg.Destroy()
+
+	def TrainsDlgCloser(self):
+		self.dlgTrains.Hide()
+
+	def OccupyBlock(self, blknm, flag=True):
+		print("in main occupyblock %s, %s" % (blknm, flag))
+		dlg = self.blockMap.get(blknm, None)
+		if dlg is None:
+			print("Unable to determine dialog from block: %s" % blknm)
+			return
+
+		dlg.OccupyBlock(blknm, flag)
+
 	def OnRecord(self, _):
-		j = self.rrserver.Get("activetrains", {})
-		print(json.dumps(j, indent=2))
-		j = self.rrserver.Get("blockadjacency", {})
-		print(json.dumps(j, indent=2))
 		if self.record:
 			self.record = False
 			self.bRecord.SetLabel("Start")

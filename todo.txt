@@ -1,16 +1,8 @@
 Add to rrsim:
-    scripting for
-        possibly for hand switch levers
-    auto exec script
+    auto exec script?
     add menus for:
-        Route Selection and Buttons
+        Route Selection and Buttons(Hyde, Yard, Nassau, Cliff/Sheffield)
         Misc/toggles, indicators
-   train control - status, movement(forward, reverse, bring up rear)
-   standard directory for scripts
-   consolidation on nodes:
-        port a
-        port b
-        nassau west
 
 
 

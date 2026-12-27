@@ -1,6 +1,7 @@
 import wx
 
 from rrsim.nodedlg import NodeDlg
+from rrsim.blocknamemap import BlockNameMap
 
 
 class EastEndJct(NodeDlg):
@@ -34,8 +35,8 @@ class EastEndJct(NodeDlg):
 			"Y11.W": [[1, 2]],
 			"Y20": [[0, 6]],
 			"Y20.E": [[0, 7]],
-			"EE Jct OS W": [[1, 0]],
-			"EE Jct OS E": [[1, 1]],
+			BlockNameMap["YOSEJW"]: [[1, 0]],
+			BlockNameMap["YOSEJE"]: [[1, 1]],
 		}
 		self.widgetMap = {}
 

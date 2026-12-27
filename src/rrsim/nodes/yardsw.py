@@ -1,7 +1,6 @@
 import wx
 
 from rrsim.nodedlg import NodeDlg, YARD, KALE, EASTJCT, CORNELL
-from rrsim.rrwidget import SwitchControl, Button
 
 
 class YardSW(NodeDlg):

@@ -526,6 +526,18 @@ class NodeDlg(wx.Dialog):
 		box.SetSizer(bsizer)
 		return box
 
+	def OccupyBlock(self, blknm, flag):
+		print("in occupy block %s-%s for node %s" % (blknm, flag, self.name))
+		occ = 1 if flag else 0
+		print("Still need to check/uncheck the widget")
+		boc = self.BlockOccupancyWidgetMap.get(blknm, None)
+		if boc is not None:
+			boc.SetOccupied(flag)
+		else:
+			print("check box not found for block %s" % blknm)
+		self.SendBlockOccupancyValue(blknm, occ)
+		self.Record("occupy:%s:%d" % (blknm, occ))
+
 	def GetBlocks(self):
 		inds = []
 		for name in [s[0] for s in self.OccupancyIndicators]:

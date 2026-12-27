@@ -1,6 +1,7 @@
 import wx
 
 from rrsim.nodedlg import NodeDlg
+from rrsim.blocknamemap import BlockNameMap
 
 
 class Cliveden(NodeDlg):
@@ -44,13 +45,13 @@ class Cliveden(NodeDlg):
 			"C13.W": [[1, 0]],
 			"C13": [[1, 1]],
 			"C13.E": [[1, 2]],
-			"Cliveden OS W": [[1, 3]],
+			BlockNameMap["COSCLW"]: [[1, 3]],
 			"C12.W": [[1, 4]],
 			"C12": [[1, 5]],
 			"C23.W": [[1, 6]],
 			"C23": [[1, 7]],
-			"Cliveden OS E W": [[2, 0]],
-			"Cliveden OS E E": [[2, 1]],
+			BlockNameMap["COSCLEW"]: [[2, 0]],
+			BlockNameMap["COSCLEE"]: [[2, 1]],
 			"C22": [[2, 2]],
 		}
 

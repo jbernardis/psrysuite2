@@ -1,6 +1,7 @@
 import wx
 
 from rrsim.nodedlg import NodeDlg, GREENMTN
+from rrsim.blocknamemap import BlockNameMap
 
 
 class Cliff(NodeDlg):
@@ -89,14 +90,14 @@ class Cliff(NodeDlg):
 		}
 
 		self.BlockOccupancies = {
-			"Sheffield OS E": [[1, 4]],
+			BlockNameMap["COSSHE"]: [[1, 4]],
 			"C21": [[1, 5]],
 			"C40": [[1, 6]],
 			"C41": [[1, 7]],
 			"C42": [[2, 0]],
 			"C43": [[2, 1]],
 			"C44": [[2, 2]],
-			"Sheffield OS W": [[2, 3]],
+			BlockNameMap["COSSHW"]: [[2, 3]],
 		}
 
 		self.SignalLevers = {

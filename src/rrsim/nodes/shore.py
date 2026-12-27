@@ -1,6 +1,7 @@
 import wx
 
 from rrsim.nodedlg import NodeDlg
+from rrsim.blocknamemap import BlockNameMap
 
 
 class Shore(NodeDlg):
@@ -84,8 +85,8 @@ class Shore(NodeDlg):
 			"S20B": [[2, 1]],
 			"S20C": [[2, 0]],
 			"S20.E": [[2, 2]],
-			"Shore OS W": [[2, 3]],
-			"Shore OS E": [[2, 4]],
+			BlockNameMap["SOSW"]: [[2, 3]],
+			BlockNameMap["SOSE"]: [[2, 4]],
 			"S11.W": [[2, 5]],
 			"S11A": [[4, 4]],
 			"S11B": [[2, 6]],
@@ -98,7 +99,7 @@ class Shore(NodeDlg):
 			"H10B": [[3, 3]],
 			"F10": [[3, 4]],
 			"F10.E": [[3, 5]],
-			"Harper's OS": [[3, 6]],
+			BlockNameMap["SOSHF"]: [[3, 6]],
 			"F11.W": [[3, 7]],
 			"F11": [[4, 0]],
 		}

@@ -1,6 +1,7 @@
 import wx
 
 from rrsim.nodedlg import NodeDlg
+from rrsim.blocknamemap import BlockNameMap
 
 
 class HydeJct(NodeDlg):
@@ -46,9 +47,9 @@ class HydeJct(NodeDlg):
 			"P42.W": [[1, 0]],
 			"P42": [[1, 1]],
 			"P42.E": [[1, 2]],
-			"Hyde Jct OS W": [[1, 3]],
-			"Hyde Jct OS M": [[1, 4]],
-			"Hyde Jct OS E": [[1, 5]],
+			BlockNameMap["SOSHJW"]: [[1, 3]],
+			BlockNameMap["SOSHJM"]: [[1, 4]],
+			BlockNameMap["SOSHJE"]: [[1, 5]],
 			"H11.W": [[1, 6]],
 			"H11": [[1, 7]],
 		}

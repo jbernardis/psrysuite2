@@ -1,6 +1,7 @@
 import wx
 
 from rrsim.nodedlg import NodeDlg
+from rrsim.blocknamemap import BlockNameMap
 
 
 class ParsonsJct(NodeDlg):
@@ -45,8 +46,8 @@ class ParsonsJct(NodeDlg):
 			"P30.W": [[1, 6]],
 			"P30": [[1, 7]],
 			"P30.E": [[2, 0]],
-			"Parsons OS 1": [[2, 1]],
-			"Parsons OS 2": [[2, 2]],
+			BlockNameMap["POSPJ1"]: [[2, 1]],
+			BlockNameMap["POSPJ2"]: [[2, 2]],
 			"P50.W": [[2, 3]],
 			"P50": [[2, 4]],
 			"P50.E": [[2, 5]],

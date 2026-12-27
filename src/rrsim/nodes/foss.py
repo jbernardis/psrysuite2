@@ -1,6 +1,7 @@
 import wx
 
 from rrsim.nodedlg import NodeDlg
+from rrsim.blocknamemap import BlockNameMap
 
 
 class Foss(NodeDlg):
@@ -32,8 +33,8 @@ class Foss(NodeDlg):
 			"D21A": [[0, 1]],
 			"D21B": [[0, 2]],
 			"D21.E": [[0, 3]],
-			"Foss OS W": [[0, 4]],
-			"Foss OS E": [[0, 5]],
+			BlockNameMap["DOSFOW"]: [[0, 4]],
+			BlockNameMap["DOSFOE"]: [[0, 5]],
 			"S10.W": [[0, 6]],
 			"S10A": [[0, 7]],
 			"S10B": [[1, 0]],

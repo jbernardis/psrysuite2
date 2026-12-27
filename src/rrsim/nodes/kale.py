@@ -1,6 +1,7 @@
 import wx
 
 from rrsim.nodedlg import NodeDlg
+from rrsim.blocknamemap import BlockNameMap
 
 
 class Kale(NodeDlg):
@@ -40,10 +41,10 @@ class Kale(NodeDlg):
 			"Y51": [[2, 2]],
 			"Y52": [[2, 1]],
 			"Y53": [[2, 0]],
-			"Kale OS 1": [[2, 5]],
-			"Kale OS 2": [[2, 4]],
-			"Kale OS 3": [[2, 6]],
-			"Kale OS 4": [[1, 7]],
+			BlockNameMap["YOSKL1"]: [[2, 5]],
+			BlockNameMap["YOSKL2"]: [[2, 4]],
+			BlockNameMap["YOSKL3"]: [[2, 6]],
+			BlockNameMap["YOSKL4"]: [[1, 7]],
 		}
 		self.widgetMap = {}
 

@@ -488,9 +488,6 @@ class Block:
 				self.nextBlockEast = blk
 
 	def NextDetectionSectionEast(self):
-		dbg = self.Name() == "Y82"
-		if dbg:
-			logging.debug("==========================================")
 		if self.osblk is not None:
 			if self.osblk.IsReversed():
 				blk = self.osblk.NextDetectionSectionWest()
@@ -501,9 +498,6 @@ class Block:
 			blk = self.mainBlock.NextDetectionSectionEast()
 
 		elif self.stoppedBlock is None:
-			if dbg:
-				logging.debug("This is a main block")
-				logging.debug("Next section East = %s" % self.GetNextEast)
 			# this is a main block
 			if self.stoppingBlocks[SBEAST] is not None:
 				blk = self.stoppingBlocks[SBEAST]
@@ -519,8 +513,6 @@ class Block:
 			blk = self.GetNextEast()
 
 		if blk is None:
-			if dbg:
-				logging.debug("returning None")
 			return None
 
 		if blk.Name() in ["KOSN10S11", "KOSN20S21"]:
@@ -538,7 +530,6 @@ class Block:
 		else:
 			if self.Name() in ["W10", "T12"]:
 				nm = "None" if self.nextBlockEast is None else self.nextBlockEast.Name()
-				logging.debug("***** %s in get next east, returning %s" % (self.Name(), nm))
 			return self.nextBlockEast
 
 	def AddIndicator(self, district, node, address, bits):

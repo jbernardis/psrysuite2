@@ -2,6 +2,7 @@ import wx
 import logging
 
 from rrsim.nodedlg import NodeDlg, KRULISH
+from rrsim.blocknamemap import BlockNameMap
 
 
 class NassauW(NodeDlg):
@@ -89,10 +90,10 @@ class NassauW(NodeDlg):
 			"N21.W": [[2, 0]],
 			"N21": [[2, 1]],
 			"N21.E": [[2, 2]],
-			"Thomas Yd OS": [[2, 3]],
-			"Coach Yd OS": [[2, 4]],
-			"Nassau W OS W": [[2, 5]],
-			"Nassau W OS E": [[2, 6]],
+			BlockNameMap["NWOSTY"]: [[2, 3]],
+			BlockNameMap["NWOSCY"]: [[2, 4]],
+			BlockNameMap["NWOSW"]: [[2, 5]],
+			BlockNameMap["NWOSE"]: [[2, 6]],
 			"N32": [[2, 7]],
 			"N31": [[3, 0]],
 			"N12": [[3, 1]],

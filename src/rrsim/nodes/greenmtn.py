@@ -1,6 +1,7 @@
 import wx
 
 from rrsim.nodedlg import NodeDlg
+from rrsim.blocknamemap import BlockNameMap
 
 
 class GreenMountain(NodeDlg):
@@ -36,11 +37,11 @@ class GreenMountain(NodeDlg):
 
 		self.BlockOccupancies = {
 			"C11": [[1, 2]],
-			"Grn Mtn OS W": [[1, 3]],
+			BlockNameMap["COSGMW"]: [[1, 3]],
 			"C10": [[1, 4]],
 			"C30": [[1, 5]],
 			"C31": [[1, 6]],
-			"Grn Mtn OS E": [[1, 7]],
+			BlockNameMap["COSGME"]: [[1, 7]],
 			"C20": [[2, 0]],
 		}
 

@@ -1,6 +1,7 @@
 import wx
 
 from rrsim.nodedlg import NodeDlg
+from rrsim.blocknamemap import BlockNameMap
 
 
 class Bank(NodeDlg):
@@ -62,14 +63,14 @@ class Bank(NodeDlg):
 		self.BlockOccupancies = {
 			"B20": [[1, 2]],
 			"B20.E": [[1, 3]],
-			"Bank OS W W": [[1, 4]],
-			"Bank OS W E": [[1, 5]],
+			BlockNameMap["BOSWW"]: [[1, 4]],
+			BlockNameMap["BOSWE"]: [[1, 5]],
 			"B11.W": [[1, 6]],
 			"B11": [[1, 7]],
 			"B21.W": [[2, 0]],
 			"B21": [[2, 1]],
 			"B21.E": [[2, 2]],
-			"Bank OS E": [[2, 3]],
+			BlockNameMap["BOSE"]: [[2, 3]],
 		}
 
 		self.Breakers = {

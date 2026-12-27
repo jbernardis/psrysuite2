@@ -1,6 +1,7 @@
 import wx
 
 from rrsim.nodedlg import NodeDlg
+from rrsim.blocknamemap import BlockNameMap
 
 
 class Cornell(NodeDlg):
@@ -31,8 +32,8 @@ class Cornell(NodeDlg):
 			"Y21.W": [[0, 4]],
 			"Y21": [[0, 5]],
 			"Y21.E": [[0, 6]],
-			"Cornell OS W": [[0, 7]],
-			"Cornell OS E": [[1, 0]],
+			BlockNameMap["YOSCJW"]: [[0, 7]],
+			BlockNameMap["YOSCJE"]: [[1, 0]],
 			"L10.W": [[1, 1]],
 			"L10": [[1, 2]],
 		}

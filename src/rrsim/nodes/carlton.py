@@ -1,6 +1,7 @@
 import wx
 
 from rrsim.nodedlg import NodeDlg
+from rrsim.blocknamemap import BlockNameMap
 
 
 class Carlton(NodeDlg):
@@ -51,9 +52,9 @@ class Carlton(NodeDlg):
 		self.BlockOccupancies = {
 			"L31": [[1, 0]],
 			"L31.E": [[1, 1]],
-			"Carlton OS W": [[1, 2]],
-			"Carlton OS M": [[1, 3]],
-			"Carlton OS E": [[1, 4]],
+			BlockNameMap["LOSCAW"]: [[1, 2]],
+			BlockNameMap["LOSCAM"]: [[1, 3]],
+			BlockNameMap["LOSCAE"]: [[1, 4]],
 			"D10.W": [[1, 5]],
 			"D10": [[1, 6]],
 			"S21.W": [[2, 0]],
